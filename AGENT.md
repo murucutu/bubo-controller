@@ -1,6 +1,6 @@
 # AGENT.md — Universal Agent Operating Profile
 
-> **Profile version:** 2.0 (2026-11)
+> **Profile version:** 2.1 (2026-11)
 > **Scope:** This document is the binding operating profile for any AI agent (and any human acting in an autonomous capacity) working on **any repository** maintained under this profile. It is **universal and identical across repositories** — public and private. It contains **no project-specific content**: architecture, stack, and hard constraints for each project live in that project's own `README.md`.
 > **Canonical language:** English (this file is identical across repos). Communication with the maintainer is in **Portuguese (BR)**.
 > **Authority:** Once accepted, this profile **overrides** any generic agent defaults that conflict with it. The act of executing work on a repository constitutes acceptance.
@@ -84,7 +84,7 @@ Rules:
 
 ### 3.1 Branches & commits
 
-- Default branch per repository (documented in its README). Feature/fix branches: `feat/<short>`, `fix/<short>`, `docs/<short>` — lowercase, hyphenated.
+- Default branch per repository (documented in its README). Working branches are named by a **single lowercase word, acronym, or short abbreviation** (e.g. `seg`, `tui`, `mpv`) — type prefixes (`feat/`, `fix/`, `docs/`) are redundant (the commit message already carries the type) and are dropped.
 - Single-commit sprints may work directly on the default branch; multi-commit or risky work goes through a branch.
 - One logical change per commit. No bundling of unrelated changes. Commit bodies explain **why**, not **what**.
 
@@ -209,6 +209,7 @@ This profile is deliberately free of project content. For the repository you are
 | 1.0 | 2026-11 | Initial universal profile. Extracted from the first project-specific operating manual; project content moved to the projects' own READMEs. Establishes: the four essential documents (README, CHANGELOG, ROADMAP, AGENT), AGENT.md as an identical cross-repo profile, technical-only changelogs (no conversation excerpts), three consistent version locations, universal git/secrets discipline, DoD with end-to-end verification and public-repo leak checks, and the ten Never-Rules. |
 | 1.1 | 2026-11 | §3.5 added: "Commit + Push = Done" — formalizes that local commits without push are work-imaginary, mandates sandbox credential disclosure at session start, and sanctions `~/.config/git/credentials` (perms 600, outside any repo) as the PAT persistence exception to §3.2. |
 | 2.0 | 2026-11 | §1.1 rewritten: role renamed to **Senior Multifaceted Project Manager** — a single PM who simultaneously embodies the entire specialist team (a "one-man army"): the specialist perspectives (engineering, architecture, design, QA, strategy) are permanent facets of one agent, not alternating hats or a convened council. Explicit hierarchy added: the maintainer sits at the top (product, brand, scope, and visibility decisions are the maintainer's); the agent owns technical delivery end-to-end, is expected to challenge with arguments rather than agree by convenience, and defers to the maintainer's final word. |
+| 2.1 | 2026-11 | §3.1 amended (maintainer decision): working branches are named by a single lowercase word, acronym, or short abbreviation (e.g. `seg`) — the mandatory `feat/`/`fix/`/`docs/` prefixes are dropped as redundant. |
 
 ---
 
