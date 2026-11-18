@@ -77,7 +77,11 @@
             /* Trail length = 60 (1 segundo a 60fps). */
             --stick-trail-length: 60;
             --stick-trail-fade: 0.04;
-            --stick-trail-blur: 12px;
+            /* Névoa do rastro: 3px = o glow sutil que SEMPRE rendeu no
+               draw (o código hardcodava 3; o antigo 12px daqui nunca
+               tinha efeito — var morta até a v1.2611.007). Agora a var
+               é lida de verdade e o padrão segue o visual de sempre. */
+            --stick-trail-blur: 3px;
             /* Trail radius = 1/3 do joy radius (joy r=24, trail r=8). */
             --stick-trail-radius: 8;
             /* ═══ Controller hint (no gamepad connected) ═══ */
@@ -181,8 +185,14 @@
         .controller-svg g#left, .controller-svg g#right { --button-color: var(--color-dpad); }
         .controller-svg g#view { --button-color: var(--color-view); }
         .controller-svg g#menu { --button-color: var(--color-menu); }
-        .controller-svg g#left_joy { --button-color: var(--color-l3); }
-        .controller-svg g#right_joy { --button-color: var(--color-r3); }
+        /* --color-ls/--color-rs: agora de verdade (eram vars mortas —
+           os knobs liam --color-l3/r3). Default encadeado = mesmo
+           visual de sempre; o painel/Custom CSS pode sobrescrever. */
+        .controller-svg g#left_joy { --button-color: var(--color-ls, var(--color-l3)); }
+        .controller-svg g#right_joy { --button-color: var(--color-rs, var(--color-r3)); }
+        /* --color-stick: knob do arcade (g#joy) — Default = accent,
+           mesmo visual de sempre. */
+        .controller-svg g#joy { --button-color: var(--color-stick, var(--accent)); }
 
         /* Pressed: fill becomes the button color at 100% (full solid). */
         .controller-svg g[id].pressed > :nth-child(1) {
@@ -536,15 +546,37 @@
             const OVERLAY_BASE_HEIGHT = 216;
             const CONTROLLERS = Object.freeze({ xbox: 'svg-xbox', arcade: 'svg-arcade' });
 
+            /* URL parse hoisted: the search string is parsed ONCE per load
+               (and re-parsed only on pageshow/resize, defensively — the
+               search never changes without a reload) instead of once per
+               frame. getParam used to allocate a new URLSearchParams on
+               every call; getGamepad() calls it 60×/s. */
+            let _urlParams = null;
+            function getUrlParams() {
+                if (_urlParams === null) _urlParams = new URLSearchParams(window.location.search);
+                return _urlParams;
+            }
+            function invalidateUrlParams() { _urlParams = null; }
+            window.addEventListener('pageshow', invalidateUrlParams);
+            window.addEventListener('resize', invalidateUrlParams);
             function getParam(name, fallback) {
                 try {
-                    const params = new URLSearchParams(window.location.search);
-                    return (params.get(name) || fallback).toLowerCase();
+                    return (getUrlParams().get(name) || fallback).toLowerCase();
                 } catch (e) { return fallback; }
+            }
+            /* Lê uma var CSS STRING do :root (getComputedStyle resolve a
+               cascata inteira — inclusive o <style> que o OBS injeta no
+               OnLoadEnd com o conteúdo do campo "CSS personalizado",
+               o painel). Retorna '' quando não definida. */
+            function cssVarStr(name) {
+                try {
+                    return getComputedStyle(document.documentElement)
+                        .getPropertyValue(name).trim().replace(/^["']|["']$/g, '');
+                } catch (e) { return ''; }
             }
             function getScaleOverride() {
                 try {
-                    const raw = new URLSearchParams(window.location.search).get('scale');
+                    const raw = getUrlParams().get('scale');
                     if (!raw) return null;
                     const v = Number.parseFloat(raw);
                     return Number.isFinite(v) && v > 0 ? v : null;
@@ -586,14 +618,18 @@
                     '--color-x': '#FF69F8', '--color-y': '#3EE3A1'
                 }
             });
+            /* PRECEDÊNCIA (o painel é a sala de controle):
+               CSS personalizado (--bubo-color) > parâmetro de URL
+               (?color=) > padrão de fábrica (:root). Sem nada definido,
+               scheme vazio → as cores do :root da página valem. */
             function applyColorScheme() {
-                const scheme = getParam('color', '');
+                const css = cssVarStr('--bubo-color').toLowerCase();
+                const scheme = css || getParam('color', '');
                 const set = COLOR_SCHEMES[scheme];
                 if (!set) return;
                 const root = document.documentElement;
                 for (const [k, v] of Object.entries(set)) root.style.setProperty(k, v);
             }
-            applyColorScheme();
 
             const ICON_SETS = Object.freeze({
                 xbox: { '--label-a':'"A"','--label-b':'"B"','--label-x':'"X"','--label-y':'"Y"','--label-lb':'"LB"','--label-rb':'"RB"','--label-lt':'"LT"','--label-rt':'"RT"' },
@@ -601,20 +637,21 @@
                 nintendo: { '--label-a':'"B"','--label-b':'"A"','--label-x':'"Y"','--label-y':'"X"','--label-lb':'"L"','--label-rb':'"R"','--label-lt':'"ZL"','--label-rt':'"ZR"' },
                 none: { '--label-a':'""','--label-b':'""','--label-x':'""','--label-y':'""','--label-lb':'""','--label-rb':'""','--label-lt':'""','--label-rt':'""' }
             });
+            /* PRECEDÊNCIA: --bubo-icons (painel) > ?icons= (URL) > xbox. */
             function applyIconSet() {
-                const set = ICON_SETS[getParam('icons', 'xbox')];
+                const css = cssVarStr('--bubo-icons').toLowerCase();
+                const set = ICON_SETS[css || getParam('icons', 'xbox')];
                 if (!set) return;
                 const root = document.documentElement;
                 for (const [k, v] of Object.entries(set)) root.style.setProperty(k, v);
             }
-            applyIconSet();
 
             /* ?viewmenu=1 shows the VIEW/MENU icons (hidden by
                default). Any truthy value (1, true, yes)
                activates the icons. The CSS handles the actual display toggle
                via the `.show-viewmenu-icons` class on the overlay. */
             function applyViewMenuIcons() {
-                const raw = (new URLSearchParams(window.location.search).get('viewmenu') || '').toLowerCase();
+                const raw = (getUrlParams().get('viewmenu') || '').toLowerCase();
                 if (raw === '1' || raw === 'true' || raw === 'yes' || raw === 'on') {
                     document.getElementById('controller-overlay')?.classList.add('show-viewmenu-icons');
                 }
@@ -628,27 +665,66 @@
             });
             const TRIGGER_BUTTONS = Object.freeze({ lt:6, rt:7 });
             const DPAD_BUTTONS = Object.freeze({ up:12, down:13, left:14, right:15 });
-            const ANALOG_DEAD_ZONE = 0.05;
+            /* Fábrica da zona morta — o valor VIVO vive em
+               this.analogDeadZone (init + poll de config), alimentado pela
+               var --bubo-deadzone do painel. */
+            const ANALOG_DEAD_ZONE_FACTORY = 0.05;
             const clamp = (v, mn=0, mx=1) => Math.min(mx, Math.max(mn, v));
             const clampAxis = (v) => Math.min(1, Math.max(-1, v));
 
             class BuboController {
                 constructor() {
                     this.overlay = document.getElementById('controller-overlay');
-                    this.controllerType = getParam('controller', 'xbox');
+                    /* PRECEDÊNCIA: --bubo-controller (painel CSS) >
+               ?controller= (URL) > xbox. Validado contra CONTROLLERS
+               (valor inválido cai no próximo da cadeia). */
+                    const cssCtrl = cssVarStr('--bubo-controller').toLowerCase();
+                    this.controllerType = CONTROLLERS[cssCtrl]
+                        ? cssCtrl : getParam('controller', 'xbox');
                     this.svg = null;
                     this.elements = {};
                     this.triggerCanvases = {};
                     this.triggerContexts = {};
                     this.triggerColors = {};
+                    /* Cache dos overlays de trigger (espelha o padrão de
+                       triggerCanvases): elimina o getElementById por frame
+                       em setTriggerPressure. */
+                    this.triggerOverlays = {};
                     this.lastPressure = { lt:0, rt:0 };
+                    /* Último valor ESCRITO em --trigger-pressure por overlay
+                       (gate do write: só escreve se |Δp| >= 0.005). Distinto
+                       de lastPressure (entrada do grafo, precisão total). */
+                    this._lastPressure = { lt:null, rt:null };
+                    /* Freeze do waveform: true = "o frame anterior tinha
+                       pressão" → desenha mais um frame para assentar em
+                       zero; false + pressão 0 = ocioso, não desenha.
+                       Inicia true para desenhar UM frame de assentamento
+                       no load (a onda parada, congelada). */
+                    this._triggerWaveLive = { lt:true, rt:true };
                     this.stickCanvas = null;
                     this.stickCtx = null;
                     this.stickTrail = [];
-                    this.stickTrailLength = this.readVar('--stick-trail-length', 30);
+                    this.stickTrailLength = this.readVar('--stick-trail-length', 60);
                     this.stickTrailFade = this.readVar('--stick-trail-fade', 0.04);
-                    this.stickTrailBlur = this.readVar('--stick-trail-blur', 12);
-                    this.stickTrailRadius = this.readVar('--stick-trail-radius', 12);
+                    this.stickTrailBlur = this.readVar('--stick-trail-blur', 3);
+                    this.stickTrailRadius = this.readVar('--stick-trail-radius', 8);
+                    /* Zona morta VIVA (--bubo-deadzone no painel), clamp
+                       0.02–0.20 — fora disso o stick "anda sozinho" (menor)
+                       ou fica cego aos toques leves (maior). */
+                    this.analogDeadZone = Math.min(0.20,
+                        Math.max(0.02, this.readVar('--bubo-deadzone',
+                            ANALOG_DEAD_ZONE_FACTORY)));
+                    /* Rastro: contador de pontos VIVOS (não-null), último
+                       ponto empurrado (gate de epsilon) e flag de canvas
+                       limpo (skip total quando ocioso). */
+                    this._trailLiveCount = 0;
+                    this._lastTrailPoint = null;
+                    this._trailCleared = true;
+                    /* Cache de strings rgba() do rastro: por índice as tuplas
+                       (r,g,b,a) se repetem a cada frame — devolve a MESMA
+                       string que seria montada (zero mudança de pixel). */
+                    this._trailStrCache = new Map();
+                    this._trailCacheLen = -1;
                     this.analogNeutral = {};
                     this.analogNeutralCalibrated = false;
                     this.dpadState = { up:false, down:false, left:false, right:false };
@@ -658,12 +734,64 @@
                     this.gamepadEverConnected = false;
                     this.lastGamepadSeenAt = performance.now();
                     this.hintDelayMs = this.readVar('--hint-delay-ms', 5000);
+                    /* Cache do gamepad selecionado: índice no snapshot BRUTO
+                       de getGamepads() + id estável. Só re-escaneia a lista
+                       quando o pad do cache some (ver getGamepad). */
+                    this._padIndex = null;
+                    this._padId = null;
+                    /* Cache de params de URL da instância: preenchido no init,
+                       invalidado em pageshow/resize (nunca por frame). */
+                    this._paramCache = { gamepad: getParam('gamepad', '') };
+                    window.addEventListener('pageshow', () => { this._paramCache = {}; });
+                    window.addEventListener('resize', () => { this._paramCache = {}; });
+                    /* Cache do último transform escrito no clone do joy. */
+                    this._joyCloneLastTransform = null;
+                    /* Assinatura do último ciclo de config lido (poll de
+                       config — ver _pollConfig). */
+                    this._cfgSnapshot = '';
                     this.overlay.classList.add('controller-' + this.controllerType);
                     this.loadController();
                     this.setupControllerHint();
                     this.bindDebug();
                     this.animate = this.animate.bind(this);
                     this.animate();
+                    /* POLL DE CONFIG (2 Hz) — NÃO É POLL DE INPUT. O
+                       invariante #2 proíbe poll de INPUT (o input segue
+                       100% no rAF + Gamepad API); config é outro plano:
+                       ~8 getComputedStyle a cada 500 ms para as vars VIVAS
+                       do painel entrarem sem recarregar a fonte (deadzone,
+                       rastro, hint, cores). Sem mudança na assinatura →
+                       zero trabalho de DOM. */
+                    this._configTimer = setInterval(() => this._pollConfig(), 500);
+                }
+                _pollConfig() {
+                    const VIVAS = ['--bubo-deadzone', '--stick-trail-length',
+                        '--stick-trail-fade', '--stick-trail-blur',
+                        '--stick-trail-radius', '--hint-delay-ms',
+                        '--bubo-color', '--bubo-icons'];
+                    const cs = getComputedStyle(this.overlay);
+                    const sig = VIVAS.map(n => cs.getPropertyValue(n)).join('|');
+                    if (sig === this._cfgSnapshot) return;
+                    this._cfgSnapshot = sig;
+                    const dz = this.readVar('--bubo-deadzone', this.analogDeadZone);
+                    this.analogDeadZone = Math.min(0.20,
+                        Math.max(0.02, Number.isFinite(dz) ? dz
+                            : ANALOG_DEAD_ZONE_FACTORY));
+                    this.stickTrailLength = Math.max(0,
+                        Math.round(this.readVar('--stick-trail-length',
+                            this.stickTrailLength)));
+                    this.stickTrailFade = Math.max(0.005,
+                        this.readVar('--stick-trail-fade', this.stickTrailFade));
+                    this.stickTrailBlur = Math.max(0,
+                        this.readVar('--stick-trail-blur', this.stickTrailBlur));
+                    this.stickTrailRadius = Math.max(1,
+                        this.readVar('--stick-trail-radius', this.stickTrailRadius));
+                    this.hintDelayMs = this.readVar('--hint-delay-ms',
+                        this.hintDelayMs);
+                    /* esquemas de cor/ícones: re-aplica (CSS > URL;
+                       setProperty inline no :root — barato e seguro). */
+                    applyColorScheme();
+                    applyIconSet();
                 }
                 readVar(name, fallback) {
                     const v = getComputedStyle(this.overlay).getPropertyValue(name).trim();
@@ -934,6 +1062,7 @@
                         canvas.height = Math.round(bbox.height);
                         overlay.appendChild(canvas);
                         this.overlay.appendChild(overlay);
+                        this.triggerOverlays[id] = overlay;
                         this.triggerCanvases[id] = canvas;
                         this.triggerContexts[id] = canvas.getContext('2d');
                         const rawColor = getComputedStyle(g).getPropertyValue('--button-color').trim();
@@ -1088,7 +1217,26 @@
                 getGamepad() {
                     const gp = navigator.getGamepads?.bind(navigator);
                     if (typeof gp !== 'function') return null;
-                    const pads = Array.from(gp() || []).filter(g => g && g.buttons.length > 0);
+                    const snap = gp() || [];
+                    /* FAST PATH — gamepad em cache ainda vivo? O
+                       navigator.getGamepads() continua sendo chamado TODO
+                       frame (snapshot fresco — invariante #2 intacto: o
+                       input segue 100% no rAF). O que o cache elimina é o
+                       re-scan por frame (Array.from + filter + alocações)
+                       e a montagem da assinatura de log. Re-scan só quando
+                       o pad do cache some do snapshot (desconectou/trocou
+                       de slot). */
+                    if (this._padIndex !== null) {
+                        const cand = snap[this._padIndex];
+                        if (cand && cand.id === this._padId && cand.buttons.length > 0)
+                            return cand;
+                        this._padIndex = null;
+                    }
+                    const pads = [];
+                    for (let i = 0; i < snap.length; i++) {
+                        const p = snap[i];
+                        if (p && p.buttons.length > 0) pads.push(p);
+                    }
                     if (pads.length === 0) return null;
                     /* ?gamepad=<N>|<id>|list escolhe qual gamepad usar.
                        Sem o parâmetro, usa o primeiro encontrado (comportamento
@@ -1114,7 +1262,9 @@
                        Índice fora da lista atual (ex: gamepad=1 com só 1
                        gamepad visível) cai no fallback índice 0 (retrocompat
                        com evita overlay morto). */
-                    const raw = String(getParam('gamepad', '') || '').trim();
+                    if (this._paramCache.gamepad === undefined)
+                        this._paramCache.gamepad = getParam('gamepad', '');
+                    const raw = String(this._paramCache.gamepad || '').trim();
                     let picked = null, why = 'auto (primeiro gamepad da lista)';
                     if (!raw) {
                         picked = pads[0] || null;
@@ -1136,6 +1286,14 @@
                         picked = pads.find(p => String(p.id || '').toLowerCase().includes(q)) || null;
                         why = `id contém "${raw}"`;
                     }
+                    /* cacheia o pad escolhido (índice no snapshot BRUTO + id
+                       estável) para o fast path do próximo frame */
+                    if (picked) {
+                        for (let i = 0; i < snap.length; i++) {
+                            if (snap[i] === picked) { this._padIndex = i; break; }
+                        }
+                        this._padId = picked.id;
+                    }
                     this._logSelectedGamepad(picked, why, raw);
                     return picked;
                 }
@@ -1153,9 +1311,19 @@
                     if (!el) return;
                     const p = clamp(Number(pressure) || 0);
                     this.lastPressure[id] = p;
-                    const overlay = document.getElementById('trigger-' + id);
+                    /* overlay do cache (sem getElementById por frame) */
+                    const overlay = this.triggerOverlays[id];
                     if (overlay) {
-                        overlay.style.setProperty('--trigger-pressure', (p * 100) + '%');
+                        /* gate do write: --trigger-pressure só é escrito quando
+                           a pressão muda >= 0.005 (0,5%). Writes idênticos a
+                           60Hz re-targetizavam a transition de width (L~322)
+                           e forçavam recálculo de estilo nas 2 subárvores,
+                           mesmo a 0% para sempre. */
+                        const last = this._lastPressure[id];
+                        if (last === null || last === undefined || Math.abs(p - last) >= 0.005) {
+                            this._lastPressure[id] = p;
+                            overlay.style.setProperty('--trigger-pressure', (p * 100) + '%');
+                        }
                         overlay.classList.toggle('pressed', p > 0.05);
                     }
                     el.classList.toggle('pressed', p > 0.05);
@@ -1164,15 +1332,19 @@
                     const raw = Number(value);
                     if (!Number.isFinite(raw)) return 0;
                     const adj = clampAxis(raw - neutral);
-                    return Math.abs(adj) < ANALOG_DEAD_ZONE ? 0 : adj;
+                    return Math.abs(adj) < this.analogDeadZone ? 0 : adj;
                 }
                 resetSticks() {
                     this.knobElements.forEach((k) => {
                         if (k.el && k.originalTransform !== undefined) {
                             k.el.setAttribute('transform', k.originalTransform);
+                            k.lastTransform = null; /* reseta o gate de write */
                         }
                     });
+                    this._joyCloneLastTransform = null;
                     this.stickTrail = [];
+                    this._trailLiveCount = 0;
+                    this._lastTrailPoint = null;
                 }
                 calibrateNeutral(gamepad) {
                     if (this.analogNeutralCalibrated || !gamepad || gamepad.axes.length < 2) return;
@@ -1217,7 +1389,14 @@
                     const ox = cx * maxOffset;
                     const oy = cy * maxOffset;
                     const newTransform = `translate(${ox} ${oy}) ${knob.originalTransform}`;
-                    knob.el.setAttribute('transform', newTransform);
+                    /* gate de write: em repouso o transform calculado é
+                       idêntico ao do frame anterior — escrever o atributo de
+                       novo re-targetiza a transition de transform (0.05s)
+                       e força recálculo de estilo a 60Hz sem necessidade. */
+                    if (knob.lastTransform !== newTransform) {
+                        knob.lastTransform = newTransform;
+                        knob.el.setAttribute('transform', newTransform);
+                    }
                     /* espelhar o transform no clone do joy (se
                        existir). O clone é criado em setupStickTrail pra
                        ficar na frente do canvas (que está na frente do SVG
@@ -1227,12 +1406,25 @@
                        joyCloneOriginalTransform em vez de knob.originalTransform. */
                     if (this.joyCloneKnob && this.joyCloneOriginalTransform && (id === 'joy' || knob.stickId === 'joy')) {
                         const cloneTransform = `translate(${ox} ${oy}) ${this.joyCloneOriginalTransform}`;
-                        this.joyCloneKnob.setAttribute('transform', cloneTransform);
+                        /* mesmo gate de write do knob original */
+                        if (this._joyCloneLastTransform !== cloneTransform) {
+                            this._joyCloneLastTransform = cloneTransform;
+                            this.joyCloneKnob.setAttribute('transform', cloneTransform);
+                        }
                     }
                 }
                 updateArcadeStick(x, y) {
                     this.updateKnob('joy', x, y);
                     if (this.stickCanvas) {
+                        /* --stick-trail-length: 0 → rastro desligado:
+                           nada é empurrado (e o draw limpa o canvas uma vez). */
+                        if (this.stickTrailLength <= 0) {
+                            if (this.stickTrail.length) {
+                                this.stickTrail.length = 0;
+                                this._trailLiveCount = 0;
+                            }
+                            return;
+                        }
                         /* Record trail position using the arcade knob's max offset. */
                         const arcadeKnob = this.knobElements.find(k => k.id === 'joy');
                         const maxOff = arcadeKnob?.maxOffset || 72;
@@ -1242,9 +1434,31 @@
                         if (mag > 1) { cx = x / mag; cy = y / mag; }
                         const tcx = this.stickCanvasCenter.x + (cx * maxOff);
                         const tcy = this.stickCanvasCenter.y + (cy * maxOff);
-                        this.stickTrail.push({ x: tcx, y: tcy });
-                        while (this.stickTrail.length > this.stickTrailLength)
-                            this.stickTrail.shift();
+                        /* GATE de epsilon: só empurra um ponto REAL quando o
+                           stick andou > 0.5px (no canvas) desde o último ponto
+                           empurrado — stick parado não gera pontos. Em repouso,
+                           empurra um filler null: mantém o cadence de
+                           envelhecimento do array (a normalização de alpha
+                           por índice continua IDÊNTICA à do rastro cheio de
+                           pontos de repouso de antes, que eram invisíveis
+                           sob o knob) sem custo de draw. O draw pula os
+                           nulls; quando todos envelhecem, o canvas é limpo
+                           uma vez e o draw é totalmente pulado. */
+                        const last = this._lastTrailPoint;
+                        const moved = !last ||
+                            Math.abs(tcx - last.x) > 0.5 ||
+                            Math.abs(tcy - last.y) > 0.5;
+                        if (moved) {
+                            this.stickTrail.push({ x: tcx, y: tcy });
+                            this._lastTrailPoint = { x: tcx, y: tcy };
+                            this._trailLiveCount++;
+                        } else {
+                            this.stickTrail.push(null);
+                        }
+                        while (this.stickTrail.length > this.stickTrailLength) {
+                            const s = this.stickTrail.shift();
+                            if (s) this._trailLiveCount--;
+                        }
                     }
                 }
                 /* Stick trail with Nox→Sol gradient + opacity 100%→0%.
@@ -1254,16 +1468,53 @@
                    Sem gaps: motion blur com lineWidth = radius * 2 cobre todos os
                    segmentos entre pontos consecutivos. */
                 drawStickTrail() {
-                    if (!this.stickCtx || this.stickTrail.length === 0) return;
+                    if (!this.stickCtx) return;
                     const ctx = this.stickCtx;
                     const w = this.stickCanvas.width, h = this.stickCanvas.height;
+                    /* rastro desligado (length 0) OU array vazio: limpa o
+                       canvas UMA vez (flag) e sai. */
+                    if (this.stickTrailLength <= 0 || this.stickTrail.length === 0) {
+                        if (!this._trailCleared) {
+                            ctx.clearRect(0, 0, w, h);
+                            this._trailCleared = true;
+                        }
+                        return;
+                    }
+                    /* ocioso: sem pontos vivos (todos null = stick parado) e
+                       canvas já limpo → skip total do draw. */
+                    if (this._trailLiveCount === 0 && this._trailCleared) return;
                     ctx.clearRect(0, 0, w, h);
+                    if (this._trailLiveCount === 0) {
+                        /* último ponto vivo acabou de envelhecer — canvas
+                           limpo agora; próximo frame entra no skip total. */
+                        this._trailCleared = true;
+                        return;
+                    }
+                    this._trailCleared = false;
                     const len = this.stickTrail.length;
                     const radius = this.stickTrailRadius;
                     const colors = this.trailColors || [
                         {r:136,g:101,b:241}, {r:184,g:88,b:158},
                         {r:208,g:90,b:139}, {r:241,g:101,b:164}
                     ];
+                    /* Cache de strings rgba(): com o mesmo len, as tuplas
+                       (r,g,b,a) por índice se repetem a cada frame — o cache
+                       devolve EXATAMENTE a string que seria montada (chave
+                       com precisão total, sem arredondar: arredondar o alpha
+                       mudaria pixels; aqui não muda nenhum). */
+                    if (this._trailCacheLen !== len) {
+                        this._trailStrCache.clear();
+                        this._trailCacheLen = len;
+                    }
+                    const rgbaStr = (c) => {
+                        const k = c.r + ',' + c.g + ',' + c.b + ',' + c.a;
+                        let s = this._trailStrCache.get(k);
+                        if (s === undefined) {
+                            s = `rgba(${k})`;
+                            this._trailStrCache.set(k, s);
+                        }
+                        return s;
+                    };
                     /* Função: interpola linearmente entre as 4 cores do gradiente
                        Nox→Sol baseado em t (0 = mais velho, 1 = mais novo).
                        Alpha = t (1.0 no mais novo, 0.0 no mais velho). */
@@ -1274,22 +1525,32 @@
                         const frac = segPos - idx;
                         const c1 = colors[idx];
                         const c2 = colors[Math.min(idx + 1, colors.length - 1)];
+                        /* alpha: curva do --stick-trail-fade (VIVA — poll de
+                           config). 0.04 = fábrica = expoente 1 = linear, a
+                           curva de sempre (zero mudança de pixel). Menor
+                           (0.02) = expoente 0.5, rastro persiste mais;
+                           maior (0.08) = expoente 2, apaga mais rápido. */
+                        const fadePow = this.stickTrailFade > 0
+                            ? this.stickTrailFade / 0.04 : 1;
                         return {
                             r: Math.round(c1.r + (c2.r - c1.r) * frac),
                             g: Math.round(c1.g + (c2.g - c1.g) * frac),
                             b: Math.round(c1.b + (c2.b - c1.b) * frac),
-                            a: clamped /* alpha = progresso (100% novo, 0% velho) */
+                            a: fadePow === 1 ? clamped : Math.pow(clamped, fadePow)
                         };
                     };
                     /* Motion blur: thick line segments between consecutive trail
                        positions, with PER-SEGMENT interpolated color + alpha. This
-                       eliminates ALL gaps (continuous trail, no breaks). */
+                       eliminates ALL gaps (continuous trail, no breaks). Nulls
+                       (fillers de repouso) não desenham — segmentos só entre
+                       pontos vivos CONSECUTIVOS. */
                     if (len > 1) {
                         ctx.lineCap = 'round'; ctx.lineJoin = 'round';
                         ctx.lineWidth = radius * 2;
                         for (let i = 0; i < len - 1; i++) {
                             const p1 = this.stickTrail[i];
                             const p2 = this.stickTrail[i + 1];
+                            if (!p1 || !p2) continue;
                             /* progress = posição no trail: i=0 é mais velho (t=0),
                                i=len-1 é mais novo (t≈1). Usamos i/len pra ter
                                transição suave em todo o rastro. */
@@ -1298,13 +1559,14 @@
                             ctx.beginPath();
                             ctx.moveTo(p1.x, p1.y);
                             ctx.lineTo(p2.x, p2.y);
-                            ctx.strokeStyle = `rgba(${c.r},${c.g},${c.b},${c.a})`;
+                            const cs2 = rgbaStr(c);
+                            ctx.strokeStyle = cs2;
                             /* glow neon 3px difuso na mesma cor do
                                trail em TODOS os segments (não só nos mais novos).
                                Antes era só t > 0.7 com blur 12px (gigante).
                                Agora 3px em todos — efeito "glow neon" sutil. */
-                            ctx.shadowBlur = 3;
-                            ctx.shadowColor = `rgba(${c.r},${c.g},${c.b},${c.a})`;
+                            ctx.shadowBlur = this.stickTrailBlur;
+                            ctx.shadowColor = cs2;
                             ctx.stroke();
                         }
                         ctx.shadowBlur = 0;
@@ -1313,15 +1575,17 @@
                        Alpha = t (mais novo = 100%, mais velho = 0%). */
                     for (let i = 0; i < len; i++) {
                         const pos = this.stickTrail[i];
+                        if (!pos) continue;
                         const t = (i + 1) / len;
                         const c = interpColor(t);
                         ctx.beginPath();
                         ctx.arc(pos.x, pos.y, radius, 0, Math.PI * 2);
-                        ctx.fillStyle = `rgba(${c.r},${c.g},${c.b},${c.a})`;
+                        const cs2 = rgbaStr(c);
+                        ctx.fillStyle = cs2;
                         /* glow neon 3px difuso em todos os circles
                            (igual aos segments — efeito "glow neon" sutil). */
-                        ctx.shadowBlur = 3;
-                        ctx.shadowColor = `rgba(${c.r},${c.g},${c.b},${c.a})`;
+                        ctx.shadowBlur = this.stickTrailBlur;
+                        ctx.shadowColor = cs2;
                         ctx.fill(); ctx.shadowBlur = 0;
                     }
                 }
@@ -1331,6 +1595,16 @@
                     if (!canvas || !ctx) return;
                     const w = canvas.width, h = canvas.height;
                     const pressure = this.lastPressure[id] || 0;
+                    /* FREEZE quando ocioso: a waveform é time-driven
+                       (performance.now()) e antes NUNCA descansava — os 2
+                       canvases eram repintados a 60Hz eternamente, mesmo a
+                       0% de pressão. Agora: desenha somente com pressão > 0,
+                       ou UM frame extra depois que a pressão cai a zero (para
+                       assentar em zero) — a onda fica congelada no último
+                       frame desenhado em vez de animar no vazio. */
+                    const active = pressure > 0;
+                    if (!active && !this._triggerWaveLive[id]) return;
+                    this._triggerWaveLive[id] = active;
                     const now = performance.now();
                     const samples = 32;
                     const baseAmp = h * 0.08;
@@ -1426,9 +1700,24 @@
                     requestAnimationFrame(() => this.animate());
                 }
             }
-            document.addEventListener('DOMContentLoaded', () => {
+            /* BOOT — load + 250ms: o OBS injeta o "CSS personalizado"
+               (o painel) no OnLoadEnd, DEPOIS do load da página. O atraso
+               garante que --bubo-controller/--bubo-color/--bubo-icons já
+               estejam na cascata quando o BUBO ler — sem ele, a decisão do
+               modelo aconteceria antes de o painel existir. Sem painel
+               colado, o boot é idêntico ao de sempre (só 250ms após o
+               load — imperceptível na prática). */
+            function bootBubo() {
+                applyColorScheme();
+                applyIconSet();
+                applyViewMenuIcons();
                 window.buboController = new BuboController();
-            });
+            }
+            if (document.readyState === 'complete') {
+                setTimeout(bootBubo, 250);
+            } else {
+                window.addEventListener('load', () => setTimeout(bootBubo, 250));
+            }
         })();
     </script>
 </body>
