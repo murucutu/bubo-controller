@@ -2,7 +2,7 @@
 
 Public, high-level roadmap. There's no commitment to timelines — it's a statement of intent and a panel of opportunities for anyone who wants to pick them up.
 
-**Versioning:** `v1.YYMM.XXX` (see [CHANGELOG.md](CHANGELOG.md)). Current build: `v1.2611.006` (November 2026, Sprint 006).
+**Versioning:** `v1.YYMM.XXX` (see [CHANGELOG.md](CHANGELOG.md)). Current build: `v1.2611.008` (November 2026, Sprint 008).
 
 ---
 
@@ -11,7 +11,7 @@ Public, high-level roadmap. There's no commitment to timelines — it's a statem
 | Area | Status | Notes |
 | ---- | ------ | ----- |
 | Xbox Series layout (640×216) | ✅ shipped | Outline-only idle buttons, full-color pressed fill, pressure wave on LT/RT (masked to the trigger contour), calibrated sticks with visible reach rings |
-| Arcade fightstick layout v2 (640×216) | ✅ shipped | Thirds+halves proportions, octagonal gate, ghost-glow stick trail in fixed Nox→Sol gradient |
+| Arcade fightstick layout v3 (640×216) | ✅ shipped | Maintainer's v3 mask: buttons sized to the knob, L3/View/Menu/R3 vertical start-column, smaller gate; knob center reaches the gate (GGS prep); ghost-glow stick trail Nox→Sol with flick-path fix and 2s factory |
 | Canvas 640×216 (~2.96:1) | ✅ shipped | Both layouts share the canvas; full-bleed source sizes documented in [README.md](README.md) |
 | Per-button colors (`--color-*`) | ✅ shipped | Colors apply to outline AND pressed fill |
 | ABXY color schemes (`?color=xbox\|playstation`) | ✅ shipped | Official Xbox / PlayStation palettes |
@@ -25,7 +25,7 @@ Public, high-level roadmap. There's no commitment to timelines — it's a statem
 
 ## Planned variants
 
-- **PlayStation DualSense** — ✕ ○ □ △ symbols, touchpad, central PS button.
+- **PlayStation DualSense** — ✕ ○ □ △ symbols, touchpad, central PS button. (The maintainer's draft mask is already stored at `masks/controllers/dualsense.svg` — layout WIP, not wired to the runtime yet.)
 - **Nintendo Pro Controller** — swapped A/B/X/Y layout (A right, B bottom), +/−/Home buttons.
 
 Want a specific variant now? Open an issue or a PR — the architecture (single-file HTML, Gamepad API, CSS-variable customization API) is documented in [README.md](README.md), including the full [layout creation guide](README.md#adding-a-new-controller-layout).

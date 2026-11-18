@@ -74,9 +74,12 @@
             --label-l3: "L3"; --label-r3: "R3";
             --label-view: ""; --label-menu: "";
             --trigger-pressure: 0%;
-            /* Trail length = 60 (1 segundo a 60fps). */
-            --stick-trail-length: 60;
-            --stick-trail-fade: 0.04;
+            /* Trail length = 120 (2 s a 60fps — v1.2611.008; até a 007 era 60).
+               Flick de fight stick: a linha do caminho persiste ~2 s em tela. */
+            --stick-trail-length: 120;
+            /* Curva do alpha: 0.025 = fábrica v1.2611.008 (expoente ~0.63,
+               rastro presente por mais tempo; até a 007 era 0.04 = linear). */
+            --stick-trail-fade: 0.025;
             /* Névoa do rastro: 3px = o glow sutil que SEMPRE rendeu no
                draw (o código hardcodava 3; o antigo 12px daqui nunca
                tinha efeito — var morta até a v1.2611.007). Agora a var
@@ -243,6 +246,18 @@
         .controller-svg g#joy > :nth-child(2) {
             fill: var(--accent) !important;
             fill-opacity: 1;
+        }
+        /* Anel do knob do arcade: o processSvg splita [circle, path] em
+           [circle, fill, ring] — o ring vira :nth-child(3) e ficava SEM
+           regra (renderizava preto: o "contorno escuro" do knob visto
+           em QA). Corrige: anel na cor do knob (accent), como o design
+           documenta. Mesma regra replicada no clone (fora do
+           .controller-svg). */
+        .controller-svg g#joy > :nth-child(3),
+        .joy-knob-clone g[data-joy-clone] > :nth-child(3) {
+            fill: var(--accent) !important;
+            fill-opacity: 1;
+            fill-rule: evenodd !important;
         }
 
         /* ═══ BOUNDARIES (JOY_REACH) — fix ═══
@@ -489,56 +504,52 @@
 </svg></template>
     <template id="svg-arcade"><svg width="100%" height="100%" viewBox="0 0 640 216" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:affinity="https://www.affinity.studio/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
     <g id="Arcade" transform="matrix(1,0,0,1,0,-266)">
-        
-        
-        
-            <path id="BACKGROUND" d="M622,266C631.941,266 640,274.059 640,284L640,464C640,473.941 631.941,482 622,482L18,482C8.059,482 0,473.941 0,464L0,284C0,274.059 8.059,266 18,266L622,266Z" style="fill:rgb(13,13,13);"/>
-            <g id="joy" transform="matrix(0.666667,0,0,0.666667,63.212121,124.666667)">
-                <circle cx="94.182" cy="374" r="36" style="fill:rgb(242,242,242);"/>
-                <path d="M94.182,338C114.051,338 130.182,354.131 130.182,374C130.182,393.869 114.051,410 94.182,410C74.313,410 58.182,393.869 58.182,374C58.182,354.131 74.313,338 94.182,338ZM94.182,342.5C76.796,342.5 62.682,356.615 62.682,374C62.682,391.385 76.796,405.5 94.182,405.5C111.567,405.5 125.682,391.385 125.682,374C125.682,356.615 111.567,342.5 94.182,342.5Z" style="fill:rgb(242,242,242);"/>
-            </g>
-            <g id="joy_reach" transform="matrix(1.25,0,0,1.25,-5.666667,-93.5)">
-                <path d="M105.333,302C111.699,302 151.744,318.587 156.245,323.088C160.746,327.589 177.333,367.635 177.333,374C177.333,380.365 160.746,420.411 156.245,424.912C151.744,429.413 111.699,446 105.333,446C98.968,446 58.923,429.413 54.422,424.912C49.921,420.411 33.333,380.365 33.333,374C33.333,367.635 49.921,327.589 54.422,323.088C58.923,318.587 98.968,302 105.333,302ZM105.333,304.4C102.258,304.4 91.084,308.522 80.097,313.074C69.109,317.625 58.293,322.611 56.119,324.785C53.944,326.96 48.958,337.776 44.407,348.763C39.856,359.751 35.733,370.924 35.733,374C35.733,377.076 39.856,388.249 44.407,399.237C48.958,410.224 53.944,421.04 56.119,423.215C58.293,425.389 69.109,430.375 80.097,434.926C91.084,439.478 102.258,443.6 105.333,443.6C108.409,443.6 119.582,439.478 130.57,434.926C141.557,430.375 152.373,425.389 154.548,423.215C156.723,421.04 161.709,410.224 166.26,399.237C170.811,388.249 174.933,377.076 174.933,374C174.933,370.924 170.811,359.751 166.26,348.763C161.709,337.776 156.723,326.96 154.548,324.785C152.373,322.611 141.557,317.625 130.57,313.074C119.582,308.522 108.409,304.4 105.333,304.4Z" style="fill:rgb(242,242,242);"/>
-            </g>
-            <g id="lb" transform="matrix(0.833333,0,0,0.833333,261.515152,21.833333)">
-                <path d="M94.182,338C114.051,338 130.182,354.131 130.182,374C130.182,393.869 114.051,410 94.182,410C74.313,410 58.182,393.869 58.182,374C58.182,354.131 74.313,338 94.182,338ZM94.182,341.6C76.3,341.6 61.782,356.118 61.782,374C61.782,391.882 76.3,406.4 94.182,406.4C112.064,406.4 126.582,391.882 126.582,374C126.582,356.118 112.064,341.6 94.182,341.6Z" style="fill:rgb(242,242,242);"/>
-            </g>
-            <g id="x" transform="matrix(0.833333,0,0,0.833333,339.515152,3.833333)">
-                <path d="M94.182,338C114.051,338 130.182,354.131 130.182,374C130.182,393.869 114.051,410 94.182,410C74.313,410 58.182,393.869 58.182,374C58.182,354.131 74.313,338 94.182,338ZM94.182,341.6C76.3,341.6 61.782,356.118 61.782,374C61.782,391.882 76.3,406.4 94.182,406.4C112.064,406.4 126.582,391.882 126.582,374C126.582,356.118 112.064,341.6 94.182,341.6Z" style="fill:rgb(242,242,242);"/>
-            </g>
-            <g id="y" transform="matrix(0.833333,0,0,0.833333,417.515152,3.833333)">
-                <path d="M94.182,338C114.051,338 130.182,354.131 130.182,374C130.182,393.869 114.051,410 94.182,410C74.313,410 58.182,393.869 58.182,374C58.182,354.131 74.313,338 94.182,338ZM94.182,341.6C76.3,341.6 61.782,356.118 61.782,374C61.782,391.882 76.3,406.4 94.182,406.4C112.064,406.4 126.582,391.882 126.582,374C126.582,356.118 112.064,341.6 94.182,341.6Z" style="fill:rgb(242,242,242);"/>
-            </g>
-            <g id="rb" transform="matrix(0.833333,0,0,0.833333,495.515152,3.833333)">
-                <path d="M94.182,338C114.051,338 130.182,354.131 130.182,374C130.182,393.869 114.051,410 94.182,410C74.313,410 58.182,393.869 58.182,374C58.182,354.131 74.313,338 94.182,338ZM94.182,341.6C76.3,341.6 61.782,356.118 61.782,374C61.782,391.882 76.3,406.4 94.182,406.4C112.064,406.4 126.582,391.882 126.582,374C126.582,356.118 112.064,341.6 94.182,341.6Z" style="fill:rgb(242,242,242);"/>
-            </g>
-            <g id="lt" transform="matrix(0.833333,0,0,0.833333,225.515152,99.833333)">
-                <path d="M94.182,338C114.051,338 130.182,354.131 130.182,374C130.182,393.869 114.051,410 94.182,410C74.313,410 58.182,393.869 58.182,374C58.182,354.131 74.313,338 94.182,338ZM94.182,341.6C76.3,341.6 61.782,356.118 61.782,374C61.782,391.882 76.3,406.4 94.182,406.4C112.064,406.4 126.582,391.882 126.582,374C126.582,356.118 112.064,341.6 94.182,341.6Z" style="fill:rgb(242,242,242);"/>
-            </g>
-            <g id="a" transform="matrix(0.833333,0,0,0.833333,303.515152,81.833333)">
-                <path d="M94.182,338C114.051,338 130.182,354.131 130.182,374C130.182,393.869 114.051,410 94.182,410C74.313,410 58.182,393.869 58.182,374C58.182,354.131 74.313,338 94.182,338ZM94.182,341.6C76.3,341.6 61.782,356.118 61.782,374C61.782,391.882 76.3,406.4 94.182,406.4C112.064,406.4 126.582,391.882 126.582,374C126.582,356.118 112.064,341.6 94.182,341.6Z" style="fill:rgb(242,242,242);"/>
-            </g>
-            <g id="b" transform="matrix(0.833333,0,0,0.833333,381.515152,81.833333)">
-                <path d="M94.182,338C114.051,338 130.182,354.131 130.182,374C130.182,393.869 114.051,410 94.182,410C74.313,410 58.182,393.869 58.182,374C58.182,354.131 74.313,338 94.182,338ZM94.182,341.6C76.3,341.6 61.782,356.118 61.782,374C61.782,391.882 76.3,406.4 94.182,406.4C112.064,406.4 126.582,391.882 126.582,374C126.582,356.118 112.064,341.6 94.182,341.6Z" style="fill:rgb(242,242,242);"/>
-            </g>
-            <g id="rt" transform="matrix(0.833333,0,0,0.833333,459.515152,81.833333)">
-                <path d="M94.182,338C114.051,338 130.182,354.131 130.182,374C130.182,393.869 114.051,410 94.182,410C74.313,410 58.182,393.869 58.182,374C58.182,354.131 74.313,338 94.182,338ZM94.182,341.6C76.3,341.6 61.782,356.118 61.782,374C61.782,391.882 76.3,406.4 94.182,406.4C112.064,406.4 126.582,391.882 126.582,374C126.582,356.118 112.064,341.6 94.182,341.6Z" style="fill:rgb(242,242,242);"/>
-            </g>
-            <g id="menu" transform="matrix(0.416667,0,0,0.416667,248.472222,282.291667)">
-                <path d="M543.667,360.5C563.549,360.5 579.667,376.618 579.667,396.5C579.667,416.382 563.549,432.5 543.667,432.5L507.667,432.5L507.667,360.5L543.667,360.5ZM543.667,367.7L514.867,367.7L514.867,425.3L543.667,425.3C559.572,425.3 572.467,412.406 572.467,396.5C572.467,380.594 559.572,367.7 543.667,367.7Z" style="fill:rgb(242,242,242);"/>
-            </g>
-            <g id="view" transform="matrix(-0.416667,0,0,0.416667,671.527778,282.291667)">
-                <path d="M543.667,360.5L507.667,360.5L507.667,432.5L543.667,432.5C563.549,432.5 579.667,416.382 579.667,396.5C579.667,386.952 575.874,377.795 569.123,371.044C562.371,364.293 553.214,360.5 543.667,360.5ZM543.667,367.7C551.305,367.7 558.63,370.734 564.031,376.135C569.432,381.536 572.467,388.862 572.467,396.5C572.467,412.406 559.572,425.3 543.667,425.3L514.867,425.3L514.867,367.7L543.667,367.7Z" style="fill:rgb(242,242,242);"/>
-            </g>
-            <g id="l3" transform="matrix(0.833333,0,0,0.833333,72.944444,64.583333)">
-                <path d="M399.667,441.5C409.601,441.5 417.667,449.566 417.667,459.5C417.667,469.434 409.601,477.5 399.667,477.5C389.732,477.5 381.667,469.434 381.667,459.5C381.667,449.566 389.732,441.5 399.667,441.5ZM399.667,445.1C391.719,445.1 385.267,451.552 385.267,459.5C385.267,467.448 391.719,473.9 399.667,473.9C407.614,473.9 414.067,467.448 414.067,459.5C414.067,451.552 407.614,445.1 399.667,445.1Z" style="fill:rgb(242,242,242);"/>
-            </g>
-            <g id="r3" transform="matrix(0.833333,0,0,0.833333,180.944444,64.583333)">
-                <path d="M399.667,441.5C409.601,441.5 417.667,449.566 417.667,459.5C417.667,469.434 409.601,477.5 399.667,477.5C389.732,477.5 381.667,469.434 381.667,459.5C381.667,449.566 389.732,441.5 399.667,441.5ZM399.667,445.1C391.719,445.1 385.267,451.552 385.267,459.5C385.267,467.448 391.719,473.9 399.667,473.9C407.614,473.9 414.067,467.448 414.067,459.5C414.067,451.552 407.614,445.1 399.667,445.1Z" style="fill:rgb(242,242,242);"/>
-            </g>
-        
-    </g>
-</svg></template>
+<path id="BACKGROUND" d="M622,266C631.941,266 640,274.059 640,284L640,464C640,473.941 631.941,482 622,482L18,482C8.059,482 0,473.941 0,464L0,284C0,274.059 8.059,266 18,266L622,266Z" style="fill:rgb(13,13,13);"/>
+        <g id="joy" transform="matrix(0.666667,0,0,0.666667,63.212121,124.666667)">
+            <circle cx="94.182" cy="374" r="36" style="fill:rgb(242,242,242);"/>
+            <path d="M94.182,338C114.051,338 130.182,354.131 130.182,374C130.182,393.869 114.051,410 94.182,410C74.313,410 58.182,393.869 58.182,374C58.182,354.131 74.313,338 94.182,338ZM94.182,342.5C76.796,342.5 62.682,356.615 62.682,374C62.682,391.385 76.796,405.5 94.182,405.5C111.567,405.5 125.682,391.385 125.682,374C125.682,356.615 111.567,342.5 94.182,342.5Z" style="fill:rgb(242,242,242);"/>
+        </g>
+        <g id="joy_reach" transform="matrix(1,0,0,1,20.666667,-0)">
+            <path d="M105.333,302C111.699,302 151.744,318.587 156.245,323.088C160.746,327.589 177.333,367.635 177.333,374C177.333,380.365 160.746,420.411 156.245,424.912C151.744,429.413 111.699,446 105.333,446C98.968,446 58.923,429.413 54.422,424.912C49.921,420.411 33.333,380.365 33.333,374C33.333,367.635 49.921,327.589 54.422,323.088C58.923,318.587 98.968,302 105.333,302ZM105.333,305C102.284,305 91.218,309.116 80.326,313.628C69.434,318.14 58.699,323.054 56.543,325.21C54.387,327.366 49.473,338.101 44.961,348.993C40.45,359.885 36.333,370.951 36.333,374C36.333,377.049 40.45,388.115 44.961,399.007C49.473,409.899 54.387,420.634 56.543,422.79C58.699,424.946 69.434,429.86 80.326,434.372C91.218,438.884 102.284,443 105.333,443C108.382,443 119.448,438.884 130.34,434.372C141.232,429.86 151.968,424.946 154.124,422.79C156.28,420.634 161.194,409.899 165.705,399.007C170.217,388.115 174.333,377.049 174.333,374C174.333,370.951 170.217,359.885 165.705,348.993C161.194,338.101 156.28,327.366 154.124,325.21C151.968,323.054 141.232,318.14 130.34,313.628C119.448,309.116 108.382,305 105.333,305Z" style="fill:rgb(242,242,242);"/>
+        </g>
+        <g id="lb" transform="matrix(0.666667,0,0,0.666667,321.212121,100.666667)">
+            <path d="M94.182,338C114.051,338 130.182,354.131 130.182,374C130.182,393.869 114.051,410 94.182,410C74.313,410 58.182,393.869 58.182,374C58.182,354.131 74.313,338 94.182,338ZM94.182,342.5C76.796,342.5 62.682,356.615 62.682,374C62.682,391.385 76.796,405.5 94.182,405.5C111.567,405.5 125.682,391.385 125.682,374C125.682,356.615 111.567,342.5 94.182,342.5Z" style="fill:rgb(242,242,242);"/>
+        </g>
+        <g id="x" transform="matrix(0.666667,0,0,0.666667,381.212121,76.666667)">
+            <path d="M94.182,338C114.051,338 130.182,354.131 130.182,374C130.182,393.869 114.051,410 94.182,410C74.313,410 58.182,393.869 58.182,374C58.182,354.131 74.313,338 94.182,338ZM94.182,342.5C76.796,342.5 62.682,356.615 62.682,374C62.682,391.385 76.796,405.5 94.182,405.5C111.567,405.5 125.682,391.385 125.682,374C125.682,356.615 111.567,342.5 94.182,342.5Z" style="fill:rgb(242,242,242);"/>
+        </g>
+        <g id="y" transform="matrix(0.666667,0,0,0.666667,441.212121,76.666667)">
+            <path d="M94.182,338C114.051,338 130.182,354.131 130.182,374C130.182,393.869 114.051,410 94.182,410C74.313,410 58.182,393.869 58.182,374C58.182,354.131 74.313,338 94.182,338ZM94.182,342.5C76.796,342.5 62.682,356.615 62.682,374C62.682,391.385 76.796,405.5 94.182,405.5C111.567,405.5 125.682,391.385 125.682,374C125.682,356.615 111.567,342.5 94.182,342.5Z" style="fill:rgb(242,242,242);"/>
+        </g>
+        <g id="rb" transform="matrix(0.666667,0,0,0.666667,501.212121,76.666667)">
+            <path d="M94.182,338C114.051,338 130.182,354.131 130.182,374C130.182,393.869 114.051,410 94.182,410C74.313,410 58.182,393.869 58.182,374C58.182,354.131 74.313,338 94.182,338ZM94.182,342.5C76.796,342.5 62.682,356.615 62.682,374C62.682,391.385 76.796,405.5 94.182,405.5C111.567,405.5 125.682,391.385 125.682,374C125.682,356.615 111.567,342.5 94.182,342.5Z" style="fill:rgb(242,242,242);"/>
+        </g>
+        <g id="lt" transform="matrix(0.666667,0,0,0.666667,309.212121,172.666667)">
+            <path d="M94.182,338C114.051,338 130.182,354.131 130.182,374C130.182,393.869 114.051,410 94.182,410C74.313,410 58.182,393.869 58.182,374C58.182,354.131 74.313,338 94.182,338ZM94.182,342.5C76.796,342.5 62.682,356.615 62.682,374C62.682,391.385 76.796,405.5 94.182,405.5C111.567,405.5 125.682,391.385 125.682,374C125.682,356.615 111.567,342.5 94.182,342.5Z" style="fill:rgb(242,242,242);"/>
+        </g>
+        <g id="a" transform="matrix(0.666667,0,0,0.666667,369.212121,148.666667)">
+            <path d="M94.182,338C114.051,338 130.182,354.131 130.182,374C130.182,393.869 114.051,410 94.182,410C74.313,410 58.182,393.869 58.182,374C58.182,354.131 74.313,338 94.182,338ZM94.182,342.5C76.796,342.5 62.682,356.615 62.682,374C62.682,391.385 76.796,405.5 94.182,405.5C111.567,405.5 125.682,391.385 125.682,374C125.682,356.615 111.567,342.5 94.182,342.5Z" style="fill:rgb(242,242,242);"/>
+        </g>
+        <g id="b" transform="matrix(0.666667,0,0,0.666667,429.212121,148.666667)">
+            <path d="M94.182,338C114.051,338 130.182,354.131 130.182,374C130.182,393.869 114.051,410 94.182,410C74.313,410 58.182,393.869 58.182,374C58.182,354.131 74.313,338 94.182,338ZM94.182,342.5C76.796,342.5 62.682,356.615 62.682,374C62.682,391.385 76.796,405.5 94.182,405.5C111.567,405.5 125.682,391.385 125.682,374C125.682,356.615 111.567,342.5 94.182,342.5Z" style="fill:rgb(242,242,242);"/>
+        </g>
+        <g id="rt" transform="matrix(0.666667,0,0,0.666667,489.212121,148.666667)">
+            <path d="M94.182,338C114.051,338 130.182,354.131 130.182,374C130.182,393.869 114.051,410 94.182,410C74.313,410 58.182,393.869 58.182,374C58.182,354.131 74.313,338 94.182,338ZM94.182,342.5C76.796,342.5 62.682,356.615 62.682,374C62.682,391.385 76.796,405.5 94.182,405.5C111.567,405.5 125.682,391.385 125.682,374C125.682,356.615 111.567,342.5 94.182,342.5Z" style="fill:rgb(242,242,242);"/>
+        </g>
+        <g id="menu" transform="matrix(0.416667,0,0,0.416667,61.472222,208.791667)">
+            <path d="M543.667,360.5C563.549,360.5 579.667,376.618 579.667,396.5C579.667,416.382 563.549,432.5 543.667,432.5L507.667,432.5L507.667,360.5L543.667,360.5ZM543.667,367.7L514.867,367.7L514.867,425.3L543.667,425.3C559.572,425.3 572.467,412.406 572.467,396.5C572.467,380.594 559.572,367.7 543.667,367.7Z" style="fill:rgb(242,242,242);"/>
+        </g>
+        <g id="view" transform="matrix(-0.416667,0,0,0.416667,484.527778,208.791667)">
+            <path d="M543.667,360.5L507.667,360.5L507.667,432.5L543.667,432.5C563.549,432.5 579.667,416.382 579.667,396.5C579.667,386.952 575.874,377.795 569.123,371.044C562.371,364.293 553.214,360.5 543.667,360.5ZM543.667,367.7C551.305,367.7 558.63,370.734 564.031,376.135C569.432,381.536 572.467,388.862 572.467,396.5C572.467,412.406 559.572,425.3 543.667,425.3L514.867,425.3L514.867,367.7L543.667,367.7Z" style="fill:rgb(242,242,242);"/>
+        </g>
+        <g id="l3" transform="matrix(0.833333,0,0,0.833333,-60.055556,-59.916667)">
+            <path d="M399.667,441.5C409.601,441.5 417.667,449.566 417.667,459.5C417.667,469.434 409.601,477.5 399.667,477.5C389.732,477.5 381.667,469.434 381.667,459.5C381.667,449.566 389.732,441.5 399.667,441.5ZM399.667,445.1C391.719,445.1 385.267,451.552 385.267,459.5C385.267,467.448 391.719,473.9 399.667,473.9C407.614,473.9 414.067,467.448 414.067,459.5C414.067,451.552 407.614,445.1 399.667,445.1Z" style="fill:rgb(242,242,242);"/>
+        </g>
+        <g id="r3" transform="matrix(0.833333,0,0,0.833333,-60.055556,42.083333)">
+            <path d="M399.667,441.5C409.601,441.5 417.667,449.566 417.667,459.5C417.667,469.434 409.601,477.5 399.667,477.5C389.732,477.5 381.667,469.434 381.667,459.5C381.667,449.566 389.732,441.5 399.667,441.5ZM399.667,445.1C391.719,445.1 385.267,451.552 385.267,459.5C385.267,467.448 391.719,473.9 399.667,473.9C407.614,473.9 414.067,467.448 414.067,459.5C414.067,451.552 407.614,445.1 399.667,445.1Z" style="fill:rgb(242,242,242);"/>
+        </g>
+        </g>
+    </svg></template>
     <script>
         (() => {
             'use strict';
@@ -945,8 +956,16 @@
                         const reach = k.reachId ? this.svg.querySelector('#' + k.reachId) : null;
                         if (reach && knobBBox) {
                             const reachBBox = this.getGroupBBox(reach);
-                            /* Max offset = (reach_radius - knob_radius) so edges touch boundary. */
-                            k.maxOffset = (reachBBox.width - knobBBox.width) / 2;
+                            /* Arcade (joy): o CENTRO do knob alcança o limite
+                               do reach em deflexão máxima (pedido do dono —
+                               prepara o estilo GGS: os labels dos botões vão
+                               aparecer NO knob, e o centro precisa poder
+                               cobrir a área toda do reach; o anel fica
+                               ultrapassado pela metade do knob).
+                               Xbox: a ARESTA toca o limite (clássico, inalterado). */
+                            k.maxOffset = k.id === 'joy'
+                                ? reachBBox.width / 2
+                                : (reachBBox.width - knobBBox.width) / 2;
                         } else {
                             k.maxOffset = 26; /* fallback */
                         }
@@ -1376,8 +1395,8 @@
                 /* Move knob with CIRCULAR CLAMP.
                    Magnitude is clamped to 1.0 so diagonal inputs (e.g., D-pad up+right
                    = vector (1,-1) with magnitude sqrt(2) ≈ 1.414) don't exceed the
-                   circular reach boundary. The knob EDGES touch the boundary, not
-                   the center. */
+                   circular reach boundary. Arcade: the knob CENTER reaches the
+                   boundary (see cacheKnobData); Xbox: the knob EDGES touch it. */
                 updateKnob(id, x, y) {
                     const knob = this.knobElements.find(k => k.id === id || k.stickId === id);
                     if (!knob?.el || knob.originalTransform === undefined) return;
@@ -1449,7 +1468,19 @@
                             Math.abs(tcx - last.x) > 0.5 ||
                             Math.abs(tcy - last.y) > 0.5;
                         if (moved) {
-                            this.stickTrail.push({ x: tcx, y: tcy });
+                            /* O ponto carrega a ORIGEM do movimento (fx/fy =
+                               posição do último ponto empurrado): flicks
+                               instantâneos (fight stick via D-pad pula do
+                               centro à borda em 1 frame) passam a desenhar
+                               a LINHA DO CAMINHO inteira — o segmento
+                               (fx,fy)→(x,y) — em vez de um borrão isolado
+                               na borda. Nulls de repouso continuam sem
+                               desenhar nada. */
+                            this.stickTrail.push({
+                                x: tcx, y: tcy,
+                                fx: last ? last.x : tcx,
+                                fy: last ? last.y : tcy
+                            });
                             this._lastTrailPoint = { x: tcx, y: tcy };
                             this._trailLiveCount++;
                         } else {
@@ -1461,12 +1492,16 @@
                         }
                     }
                 }
-                /* Stick trail with Nox→Sol gradient + opacity 100%→0%.
-                   Antes era ABXY 4-color discrete segments com alpha sempre 1.
-                   Agora interpola LINEARMENTE entre 4 cores (Nox, Nox↔Sol, Sol↔Nox, Sol)
-                   + alpha proporcional ao progresso (1.0 = mais novo, 0.0 = mais velho).
-                   Sem gaps: motion blur com lineWidth = radius * 2 cobre todos os
-                   segmentos entre pontos consecutivos. */
+                /* Stick trail com gradiente Nox→Sol + alpha 100%→0%.
+                   Interpola LINEARMENTE entre as 4 trail-colors (mais novo
+                   = Nox roxo forte; mais velho = Sol rosa fraco — a ordem
+                   documentada no :root e no README; até a v1.2611.007 o
+                   mapeamento do código estava invertido) + alpha
+                   proporcional ao progresso (1.0 = mais novo, 0.0 = mais
+                   velho) curvado pelo --stick-trail-fade.
+                   Sem gaps: cada ponto vivo desenha o SEU segmento (origem
+                   gravada no ponto — flicks instantâneos incluídos) com
+                   lineWidth = radius * 2. */
                 drawStickTrail() {
                     if (!this.stickCtx) return;
                     const ctx = this.stickCtx;
@@ -1517,19 +1552,23 @@
                     };
                     /* Função: interpola linearmente entre as 4 cores do gradiente
                        Nox→Sol baseado em t (0 = mais velho, 1 = mais novo).
-                       Alpha = t (1.0 no mais novo, 0.0 no mais velho). */
+                       MAIS NOVO = trail-color-1 = NOX (o mais forte);
+                       MAIS VELHO = trail-color-4 = SOL — a ordem documentada
+                       no :root e no README. Alpha = t curvado pelo
+                       --stick-trail-fade. */
                     const interpColor = (t) => {
                         const clamped = Math.max(0, Math.min(1, t));
-                        const segPos = clamped * (colors.length - 1);
+                        /* novo (t=1) → índice 0 (Nox); velho (t=0) → índice 3 (Sol) */
+                        const segPos = (1 - clamped) * (colors.length - 1);
                         const idx = Math.floor(segPos);
                         const frac = segPos - idx;
                         const c1 = colors[idx];
                         const c2 = colors[Math.min(idx + 1, colors.length - 1)];
                         /* alpha: curva do --stick-trail-fade (VIVA — poll de
-                           config). 0.04 = fábrica = expoente 1 = linear, a
-                           curva de sempre (zero mudança de pixel). Menor
-                           (0.02) = expoente 0.5, rastro persiste mais;
-                           maior (0.08) = expoente 2, apaga mais rápido. */
+                           config). Expoente = fade/0.04: 0.025 = fábrica
+                           v1.2611.008 (expoente ~0.63 — presente por mais
+                           tempo; até a 007 era 0.04 = linear). Menor (0.02)
+                           persiste mais; maior (0.08) apaga mais rápido. */
                         const fadePow = this.stickTrailFade > 0
                             ? this.stickTrailFade / 0.04 : 1;
                         return {
@@ -1539,38 +1578,30 @@
                             a: fadePow === 1 ? clamped : Math.pow(clamped, fadePow)
                         };
                     };
-                    /* Motion blur: thick line segments between consecutive trail
-                       positions, with PER-SEGMENT interpolated color + alpha. This
-                       eliminates ALL gaps (continuous trail, no breaks). Nulls
-                       (fillers de repouso) não desenham — segmentos só entre
-                       pontos vivos CONSECUTIVOS. */
-                    if (len > 1) {
-                        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-                        ctx.lineWidth = radius * 2;
-                        for (let i = 0; i < len - 1; i++) {
-                            const p1 = this.stickTrail[i];
-                            const p2 = this.stickTrail[i + 1];
-                            if (!p1 || !p2) continue;
-                            /* progress = posição no trail: i=0 é mais velho (t=0),
-                               i=len-1 é mais novo (t≈1). Usamos i/len pra ter
-                               transição suave em todo o rastro. */
-                            const t = (i + 0.5) / len;
-                            const c = interpColor(t);
-                            ctx.beginPath();
-                            ctx.moveTo(p1.x, p1.y);
-                            ctx.lineTo(p2.x, p2.y);
-                            const cs2 = rgbaStr(c);
-                            ctx.strokeStyle = cs2;
-                            /* glow neon 3px difuso na mesma cor do
-                               trail em TODOS os segments (não só nos mais novos).
-                               Antes era só t > 0.7 com blur 12px (gigante).
-                               Agora 3px em todos — efeito "glow neon" sutil. */
-                            ctx.shadowBlur = this.stickTrailBlur;
-                            ctx.shadowColor = cs2;
-                            ctx.stroke();
-                        }
-                        ctx.shadowBlur = 0;
+                    /* Motion blur: cada ponto vivo desenha o SEU segmento
+                       (fx,fy)→(x,y) com lineWidth = radius * 2 — a origem
+                       gravada no ponto cobre também os flicks instantâneos
+                       (a linha do caminho aparece inteira, não só o ponto
+                       de chegada). Nulls (repouso) não desenham. */
+                    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                    ctx.lineWidth = radius * 2;
+                    for (let i = 0; i < len; i++) {
+                        const p = this.stickTrail[i];
+                        if (!p) continue;
+                        if (p.fx === p.x && p.fy === p.y) continue; /* sem movimento */
+                        const t = (i + 1) / len;
+                        const c = interpColor(t);
+                        ctx.beginPath();
+                        ctx.moveTo(p.fx, p.fy);
+                        ctx.lineTo(p.x, p.y);
+                        const cs2 = rgbaStr(c);
+                        ctx.strokeStyle = cs2;
+                        /* glow neon sutil na mesma cor do segmento. */
+                        ctx.shadowBlur = this.stickTrailBlur;
+                        ctx.shadowColor = cs2;
+                        ctx.stroke();
                     }
+                    ctx.shadowBlur = 0;
                     /* Trail circles on top — solid discs for definition.
                        Alpha = t (mais novo = 100%, mais velho = 0%). */
                     for (let i = 0; i < len; i++) {
@@ -1665,8 +1696,17 @@
                 updateAnalogState(gamepad) {
                     this.calibrateNeutral(gamepad);
                     if (this.isArcade) {
-                        const { x, y } = this.computeArcadeStick(gamepad);
-                        this.updateArcadeStick(x, y);
+                        /* Sem gamepad: NADA de trail (updateGamepadState já
+                           chamou resetSticks, que restaura o knob e limpa o
+                           array). Antes, computeArcadeStick(null) devolvia
+                           {0,0} e updateArcadeStick empurrava um ponto no
+                           CENTRO a cada frame — um círculo Sol sólido e
+                           permanente no centro da alavanca enquanto a fonte
+                           ficava aberta sem controle conectado. */
+                        if (gamepad) {
+                            const { x, y } = this.computeArcadeStick(gamepad);
+                            this.updateArcadeStick(x, y);
+                        }
                     } else {
                         if (gamepad && gamepad.axes.length >= 2) {
                             this.updateKnob('ls',

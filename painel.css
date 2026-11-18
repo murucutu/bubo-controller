@@ -120,13 +120,16 @@
   /* — RASTRO DO STICK (arcade) — ENTRAM AO VIVO — */
 
   /* Comprimento em pontos (0–120). 0 = desliga o rastro
-     (e economiza render). Fábrica: 60 */
-  /* --stick-trail-length: 60; */
+     (e economiza render). Fábrica: 120 (≈2 s a 60 fps —
+     v1.2611.008; até a 007 era 60). O rastro de um flick
+     da alavanca agora desenha a linha do caminho inteira
+     e persiste ~2 s em tela. */
+  /* --stick-trail-length: 120; */
 
   /* Desvanecimento do rastro (curva do alpha): 0.02 persiste
-     mais · 0.04 = fábrica (curva de sempre) · 0.08+ apaga
-     mais rápido. */
-  /* --stick-trail-fade: 0.04; */
+     mais · 0.025 = fábrica (v1.2611.008; até a 007 era 0.04
+     linear) · 0.08+ apaga mais rápido. */
+  /* --stick-trail-fade: 0.025; */
 
   /* Névoa (glow) do rastro em px (0–30). Fábrica: 3px
      (o README antigo dizia 12px — a var nunca tinha funcionado;

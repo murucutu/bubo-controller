@@ -4,9 +4,9 @@
 
 [![License: Unlicense](https://img.shields.io/badge/license-Unlicense-blue.svg)](LICENSE)
 [![Made for OBS](https://img.shields.io/badge/made%20for-OBS-9146FF.svg)](https://obsproject.com/)
-![Version](https://img.shields.io/badge/version-v1.2611.007-9146FF.svg)
+![Version](https://img.shields.io/badge/version-v1.2611.008-9146FF.svg)
 
-**Version:** `v1.2611.007` · **Scheme:** `v1.YYMM.XXX` (v1 = published · YYMM = build month · XXX = sprint number, resets monthly) — see [CHANGELOG.md](CHANGELOG.md).
+**Version:** `v1.2611.008` · **Scheme:** `v1.YYMM.XXX` (v1 = published · YYMM = build month · XXX = sprint number, resets monthly) — see [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -27,7 +27,7 @@ The project is dedicated to the **public domain** ([The Unlicense](LICENSE)) —
 - ✅ Standard Gamepad API (works with Xbox, PlayStation, generic controllers)
 - ✅ Pressure-sensitive triggers LT/RT with reactive waveform graph, masked to the trigger contour (Xbox layout)
 - ✅ Calibrated analog sticks with dead zone and visible reach rings
-- ✅ **Arcade layout v2** with octagonal gate and ghost-glow stick trail in a fixed Nox→Sol gradient (purple `#8865F1` → pink `#F165A4`)
+- ✅ **Arcade layout v3** with octagonal gate and ghost-glow stick trail in a fixed Nox→Sol gradient (purple `#8865F1` → pink `#F165A4`) — action buttons sized to the knob, L3/View/Menu/R3 in a vertical column between stick and buttons, and the knob **center** reaching the gate boundary (v1.2611.008)
 - ✅ Per-button colors via CSS variables (`--color-a`, `--color-b`, …)
 - ✅ **ABXY color schemes** via URL (`?color=xbox|playstation`)
 - ✅ Button labels swappable via URL (`?icons=xbox|playstation|nintendo|none`) or custom text
@@ -262,34 +262,38 @@ The gradient does not follow `?color=` schemes. To use a custom gradient, set th
 
 ```css
 :root {
-    --stick-trail-length: 60;     /* trail points (~1s at 60fps); 0 = trail OFF (saves render) */
-    --stick-trail-fade: 0.04;     /* alpha curve: 0.02 persists longer · 0.04 = factory (linear) · 0.08+ fades faster */
-    --stick-trail-radius: 8;      /* trail circle radius (1/3 of the 24-unit knob) */
-    --stick-trail-blur: 3px;      /* ghost glow blur — factory matches the shipped glow */
+    --stick-trail-length: 120;    /* trail points (~2s at 60fps — v1.2611.008); 0 = trail OFF (saves render) */
+    --stick-trail-fade: 0.025;   /* alpha curve: 0.02 persists longer · 0.025 = factory (v1.2611.008) · 0.08+ fades faster */
+    --stick-trail-radius: 8;     /* trail circle radius (1/3 of the 24-unit knob) */
+    --stick-trail-blur: 3px;     /* ghost glow blur — factory matches the shipped glow */
 }
 ```
 
-> **Default corrections (v1.2611.007):** `--stick-trail-blur` was documented as `12px` but was never wired (the draw hardcoded `3`); it is now read for real and the `:root` default was corrected to `3px` — the rendered look is unchanged. `--stick-trail-fade` was also dead; it now shapes the alpha curve (factory `0.04` = the exact linear fade of previous versions).
+> **Default corrections (v1.2611.007):** `--stick-trail-blur` was documented as `12px` but was never wired (the draw hardcoded `3`); it is now read for real and the `:root` default was corrected to `3px` — the rendered look is unchanged. `--stick-trail-fade` was also dead; it now shapes the alpha curve.
+>
+> **Trail retune (v1.2611.008):** length `60 → 120` (~2s on screen) and fade `0.04 → 0.025` (exponent ≈ 0.63 — the trail stays clearly visible longer). Together with the flick-path fix (below), a single lever flick now paints the full center→edge line for ~2 seconds.
 
 **Tuning examples:**
 
 ```css
 /* Softer, longer trail (more ethereal) */
 :root {
-    --stick-trail-length: 90;
+    --stick-trail-length: 120;
     --stick-trail-fade: 0.02;
     --stick-trail-blur: 16px;
 }
 
 /* Sharper, shorter trail (more precise) */
 :root {
-    --stick-trail-length: 25;
-    --stick-trail-fade: 0.10;
-    --stick-trail-blur: 6px;
+    --stick-trail-length: 45;
+    --stick-trail-fade: 0.06;
+    --stick-trail-blur: 2px;
 }
 ```
 
-**How the trail works:** each animation frame records the knob position; the trail stores the last N positions (N = length) and draws connecting line segments with per-segment interpolated color + alpha (continuous, no gaps), plus circles at ⅓ of the knob size with a neon glow on the older positions. The knob itself renders white in front, with a 3px glow ring.
+**How the trail works:** each animation frame records the knob position; the trail stores the last N positions (N = length) and each live point draws its own segment — from the **origin recorded with the point** to its position — with per-segment interpolated color + alpha, plus circles at ⅓ of the knob size with a neon glow. The origin carried per point is what makes **instant flicks** (a fightstick lever reported via D-pad jumps from center to edge in a single frame) paint the full center→edge line instead of a lone blob at the edge. Rest frames push `null` fillers that age the trail without drawing. The knob itself renders white in front, with a 3px glow ring.
+
+**Stick reach (arcade):** the knob **center** travels all the way to the gate boundary at full deflection (v1.2611.008 — the knob visually crosses the octagonal gate by half its diameter). This is deliberate: it prepares the Guilty-Gear-Strive-style feature where button labels will appear **on** the knob, so the knob must be able to cover the whole reach area. The Xbox layout keeps the classic behavior (knob **edges** touch the reach ring).
 
 **Analog + D-pad capture:** the arcade stick captures both analog axes (axes 0, 1) and D-pad buttons (12–15) simultaneously — if any D-pad direction is pressed, it overrides the analog position for that axis, so fightsticks that report either analog or digital input work seamlessly.
 

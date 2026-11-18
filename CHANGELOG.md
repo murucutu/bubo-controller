@@ -11,6 +11,47 @@ Format inspired by [Keep a Changelog](https://keepachangelog.com/). This is the 
 
 ---
 
+## [v1.2611.008] — 2026-11-19
+
+Arcade layout v3 (from the maintainer's new `arcade.svg` mask, commit 8fb82be) + the stick trail review the maintainer asked for ("o teste mais recente não mostrou um rastro"). Four defects found and fixed in the trail path, one reach-behavior change, one knob rendering fix.
+
+### Added — arcade layout v3 (`masks/controllers/arcade.svg` → embedded template)
+
+- Maintainer's new mask, embedded in `index.html` (same adaptation as before: `rect`/`clipPath` dropped, background as `path#BACKGROUND` under `g#Arcade`): action buttons (lb, x, y, rb, lt, a, b, rt) redrawn at the **same size as the joystick knob** (r 30 → 24) and restaggered (two rows of three on the right, lb/lt staggered on the left); **L3/View/Menu/R3 moved from the bottom row into a vertical column between the stick and the button cluster** (l3 top, view+menu middle, r3 bottom — fightstick "start column"); `joy_reach` gate shrunk (half-extent 90 → 72).
+- **Knob center reaches the gate boundary** (`cacheKnobData`): the arcade knob's `maxOffset` is now the reach half-extent (72), so at full deflection the knob **center** sits on the gate — the knob visually crosses the gate by half its diameter. Deliberate, requested by the maintainer: it prepares the planned Guilty-Gear-Strive-style feature (button labels rendered **on** the knob, which must be able to cover the whole reach area). Xbox layouts keep the classic edge-touching behavior (maxOffset = (reach − knob)/2).
+
+### Fixed — stick trail (root-cause analysis of "no trail" in the maintainer's test)
+
+Browser-verified reproduction with an injected fake gamepad (continuous circular motion **and** D-pad flicks, plus pixel-level canvas reads):
+
+1. **Instant flicks painted no path** — segments only drew between *consecutive* live points, and a D-pad flick (center→edge in a single frame) pushes exactly one live point: the trail rendered a lone fading blob at the edge (264 painted pixels) instead of the path. Each live point now carries its **origin** (`fx/fy` = last pushed position) and draws its own segment `(fx,fy)→(x,y)`; a flick paints the full center→edge line (1586 painted pixels in the same test — 6×).
+2. **Gradient was inverted** — the interpolation mapped the newest position to `--trail-color-4` (Sol) and the oldest to `--trail-color-1` (Nox), the opposite of the documented order (README/:root: newest = Nox, oldest = Sol). Fixed: `segPos = (1 − t) · (n−1)`. Verified by pixel sampling right after a flick (rgb 143,100,235 ≈ Nox) and at +1s (rgb 197,100,197 = mid-gradient), plus VLM screenshot review.
+3. **Phantom dot with no gamepad** — with the source open and no controller connected, `computeArcadeStick(null)` returned {0,0} and `updateArcadeStick` pushed a center point every frame after `resetSticks` cleared the array: a solid Sol circle rendered permanently at the stick center (416 painted pixels, 208 at full alpha). Arcade trail recording is now gated on an actual gamepad.
+4. **Knob outline rendered black** — `processSvg` splits the joy group into `[circle, fillPath, ringPath]`; the ring landed at `:nth-child(3)` where no CSS rule reached it (initial `fill: black`), drawing a dark rim on the white knob (visible in VLM screenshot review). New rule paints it `--accent` (both the SVG original and the joy clone).
+
+### Changed — trail defaults (the "length / gradient / duration" review)
+
+- `--stick-trail-length`: **60 → 120** (~2s at 60fps). Old factory: a flick's trail was fully gone in 1s, with the strong part under 0.3s — reported by the maintainer as "no trail".
+- `--stick-trail-fade`: **0.04 → 0.025** (exponent ≈ 0.63 instead of linear): the visible window of a flick's line is now ~2s, the strong (alpha > 0.6) part ~1s. Both live via the 2 Hz config poll; `painel.css` and the streaming twin `overlays/murutv-painel.css` updated in sync.
+- Gradient verified compliant with the spec: newest = Nox `#8865F1` → oldest = Sol `#F165A4`, linear 4-stop interpolation, alpha per position.
+
+### Verified (headless Chromium, fake gamepad: analog circles + D-pad flicks + hold/release)
+
+- New layout geometry matches the mask exactly (button centers/sizes read from the rendered DOM: knob r24 at (126,108); x(444,60) y(504,60) rb(564,60); a(432,132) b(492,132) rt(552,132); lb(384,84) lt(372,156); l3(273,57) view(258,108) menu(288,108) r3(273,159) — all 48px buttons = knob size).
+- `maxOffset` = 72.000 (center-reaching); trail canvas repositioned automatically (184×184 at (34,16)).
+- Flick timeline: full line visible right after the flick, mid-gradient at +1s, gone by +2.05s (120 frames).
+- Continuous circular motion: near-full-circle trail, purple→pink, VLM-confirmed.
+- No-gamepad canvas: 0 painted pixels.
+- Xbox layout regression: positions unchanged, knob maxOffset 18 (edge-touching), no trail canvas, ABXY diamonds intact.
+- Panel injection pre-boot (`--bubo-controller: arcade` as OBS injects at OnLoadEnd) selects arcade; live panel edits (`--stick-trail-length: 45; --stick-trail-fade: 0.06`) apply within one poll cycle.
+
+### Not changed (maintainer's explicit instruction)
+
+- `masks/controllers/xbox.svg` re-export (commit 8fb82be) was reviewed but NOT propagated to the embedded Xbox template: the Affinity re-export dropped the `<rect class="button-icon">` view/menu icons from the mask and added an `affinity:id` wrapper — the embedded template (which still carries the icons `?viewmenu=1` depends on) remains the runtime source. To be reconciled when the maintainer finalizes the DualSense layout.
+- `masks/controllers/dualsense.svg` (new in 8fb82be) is stored but not wired: the maintainer marked the layout as unfinished. No `?controller=dualsense` yet.
+
+---
+
 ## [v1.2611.007] — 2026-11-17
 
 Anti-stutter render path + the CSS panel as the control room. Two asks from the maintainer: fix the render stuttering seen in OBS browser sources, and make the OBS "Custom CSS" field the configuration channel (same premise adopted across the ecosystem's HTML overlays).
