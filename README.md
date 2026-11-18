@@ -4,9 +4,9 @@
 
 [![License: Unlicense](https://img.shields.io/badge/license-Unlicense-blue.svg)](LICENSE)
 [![Made for OBS](https://img.shields.io/badge/made%20for-OBS-9146FF.svg)](https://obsproject.com/)
-![Version](https://img.shields.io/badge/version-v1.2611.006-9146FF.svg)
+![Version](https://img.shields.io/badge/version-v1.2611.007-9146FF.svg)
 
-**Version:** `v1.2611.006` · **Scheme:** `v1.YYMM.XXX` (v1 = published · YYMM = build month · XXX = sprint number, resets monthly) — see [CHANGELOG.md](CHANGELOG.md).
+**Version:** `v1.2611.007` · **Scheme:** `v1.YYMM.XXX` (v1 = published · YYMM = build month · XXX = sprint number, resets monthly) — see [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -72,11 +72,34 @@ Combine freely: `?controller=xbox&color=xbox&viewmenu=1&scale=2`
 
 > **Multiple controllers tip:** prefer `?gamepad=<id substring>` over `?gamepad=N`. The numeric index follows USB enumeration order, which the OS may reorder between boots. Open the Browser Source console once with `?gamepad=list` to see each pad's id, then pin the selection with a stable substring.
 
+> **Precedence:** values set through the [CSS panel](#css-panel-custom-css) (`--bubo-*` variables in the OBS "Custom CSS" field) **override** URL parameters, which override the factory defaults. One rule: **Custom CSS > URL > factory.** The recommended workflow is clean URLs + the panel.
+
 ---
 
 ## Customization
 
 All configuration lives in `:root` at the top of the `<style>` block in `index.html`. No build step — edit and reload the page in OBS.
+
+### CSS panel (Custom CSS)
+
+**[`painel.css`](painel.css)** is the ready-to-paste control panel for the OBS Browser Source "Custom CSS" field. OBS injects that field as a `<style>` appended to `<head>` **after the page loads** (OnLoadEnd), so it wins over the page's own `:root` variables — which makes the field a genuine remote control:
+
+- **Live (≈1 s, via the 2 Hz config poll):** `--bubo-deadzone`, `--stick-trail-length`, `--stick-trail-fade`, `--stick-trail-blur`, `--stick-trail-radius`, `--hint-delay-ms`, `--bubo-color`, `--bubo-icons`
+- **On next source load:** `--bubo-controller` (the layout mounts at boot — reload the source after changing it)
+- **Static visuals:** every other `:root` variable in this reference (colors, opacities, labels, sizes)
+
+Behavior variables (read by JS, same precedence — Custom CSS > URL > factory):
+
+```css
+:root {
+    --bubo-controller: xbox;   /* xbox | arcade — needs a source reload */
+    --bubo-color:      xbox;    /* xbox | playstation (ABXY scheme)      */
+    --bubo-icons:      xbox;    /* xbox | playstation | nintendo | none  */
+    --bubo-deadzone:   0.05;   /* analog dead zone, 0.02–0.20 — live    */
+}
+```
+
+The boot itself waits for `load` + 250 ms so the panel injected by OBS is already in the cascade when the layout decision is made (without it, `--bubo-controller` would be read before the panel exists). The panel file is kept identical to `overlays/murutv-painel.css` in the maintainer's streaming repo — paste the whole file into any HTML source of the ecosystem; sections that don't apply to that source are inert.
 
 ### Global colors
 
@@ -235,16 +258,18 @@ The arcade layout features a ghost-glow stick trail: a fading ribbon that follow
 
 The gradient does not follow `?color=` schemes. To use a custom gradient, set the four `--trail-color-*` variables to your own colors (keep `--trail-color-1` the strongest and `--trail-color-4` the faintest — alpha is applied per-position automatically).
 
-**Trail parameters:**
+**Trail parameters (all live via the config poll):**
 
 ```css
 :root {
-    --stick-trail-length: 60;     /* number of trail frames (~1s at 60fps) */
-    --stick-trail-fade: 0.04;     /* fade rate per frame (lower = softer) */
+    --stick-trail-length: 60;     /* trail points (~1s at 60fps); 0 = trail OFF (saves render) */
+    --stick-trail-fade: 0.04;     /* alpha curve: 0.02 persists longer · 0.04 = factory (linear) · 0.08+ fades faster */
     --stick-trail-radius: 8;      /* trail circle radius (1/3 of the 24-unit knob) */
-    --stick-trail-blur: 12px;     /* ghost glow blur */
+    --stick-trail-blur: 3px;      /* ghost glow blur — factory matches the shipped glow */
 }
 ```
+
+> **Default corrections (v1.2611.007):** `--stick-trail-blur` was documented as `12px` but was never wired (the draw hardcoded `3`); it is now read for real and the `:root` default was corrected to `3px` — the rendered look is unchanged. `--stick-trail-fade` was also dead; it now shapes the alpha curve (factory `0.04` = the exact linear fade of previous versions).
 
 **Tuning examples:**
 
@@ -514,12 +539,12 @@ By contributing, you agree that your contributions are licensed under [The Unlic
 These are the project's hard constraints. A change that violates any of them is a defect, even if it "works":
 
 1. **Single-file HTML** — `index.html` is the only runtime file. All HTML, CSS, and JS are inline. No `<link>`, no `<script src=>` to local files. Must run from `file://` without a server.
-2. **Standard Gamepad API only** — the overlay reads `navigator.getGamepads()` in a `requestAnimationFrame` loop. Simple, no palliatives (no `setInterval`, no WebHID, no focus handlers). The "freeze on focus loss" bug is an OBS 33 regression (CEF 150/WGI requires focus) and is fixed by downgrading to OBS 32.2 — there is no JS-level workaround. See [OBS focus regression](#obs-focus-regression-cef-150--wgi).
+2. **Standard Gamepad API only** — the overlay reads `navigator.getGamepads()` in a `requestAnimationFrame` loop. Simple, no palliatives (no `setInterval`, no WebHID, no focus handlers). The "freeze on focus loss" bug is an OBS 33 regression (CEF 150/WGI requires focus) and is fixed by downgrading to OBS 32.2 — there is no JS-level workaround. See [OBS focus regression](#obs-focus-regression-cef-150--wgi). *(Scope note: the 2 Hz config poll introduced in v1.2611.007 reads CSS variables only — it is not input polling; gamepad input stays 100% in the rAF loop.)*
 3. **No build pipelines, no external dependencies** — no npm, bundlers, transpilers, CDNs, or external fonts. Dev tooling is fine as long as it's never required to *run* the overlay; a build step that *produces* `index.html` is forbidden.
 4. **No brand-protected art** — generic shapes only; users add their own branded art locally.
 5. **SVG blueprints inline** — all layouts are `<template>` SVGs cloned at runtime, with positions coming from the SVG itself (not CSS-positioned HTML).
 6. **Offline-first / `file://` compatible** — no `fetch()` of local files, no ES modules with relative imports, no service workers. Vanilla JS in an IIFE is the contract.
-7. **CSS variables as the customization API** — everything a user might tune is a `:root` variable. URL params (`?color=`, `?icons=`, …) are the live API; `:root` variables are the static API. Both stay in sync and documented.
+7. **CSS variables as the customization API** — everything a user might tune is a `:root` variable. Three layers, one precedence rule: **Custom CSS panel (`--bubo-*`, OBS "Custom CSS" field) > URL params (`?color=`, `?icons=`, …) > factory `:root`**. All three stay documented and in sync (`painel.css` mirrors the daily-use subset).
 8. **CEF 111+ compatibility** — verify any new CSS/JS feature against OBS's embedded Chromium before merging.
 
 ---
@@ -529,6 +554,7 @@ These are the project's hard constraints. A change that violates any of them is 
 | File | What it covers |
 | ---- | -------------- |
 | [README.md](README.md) | This file — usage, full customization reference, layout creation, contributing |
+| [painel.css](painel.css) | Ready-to-paste control panel for the OBS "Custom CSS" field (mirrors `overlays/murutv-painel.css` in the streaming repo) |
 | [CHANGELOG.md](CHANGELOG.md) | Versioned technical history |
 | [ROADMAP.md](ROADMAP.md) | Status, planned variants, future technical improvements |
 | [AGENT.md](AGENT.md) | Operating profile for AI-assisted maintenance (universal, identical across the maintainer's projects) |
@@ -540,6 +566,7 @@ The overlay at runtime only needs `index.html` (SVGs are inlined). The `masks/co
 ```
 .
 ├── index.html                  # The overlay (single file — HTML + CSS + JS + inline SVGs)
+├── painel.css                  # Control panel for the OBS "Custom CSS" field
 ├── masks/
 │   ├── controllers/
 │   │   ├── xbox.svg            # Xbox blueprint (source of truth, 640×216)

@@ -11,6 +11,40 @@ Format inspired by [Keep a Changelog](https://keepachangelog.com/). This is the 
 
 ---
 
+## [v1.2611.007] — 2026-11-17
+
+Anti-stutter render path + the CSS panel as the control room. Two asks from the maintainer: fix the render stuttering seen in OBS browser sources, and make the OBS "Custom CSS" field the configuration channel (same premise adopted across the ecosystem's HTML overlays).
+
+### Added — CSS panel (`painel.css`)
+
+- **`painel.css`** at the repo root: ready-to-paste control panel for the OBS Browser Source "Custom CSS" field. Kept byte-identical to `overlays/murutv-painel.css` in the streaming repo; sections that don't apply to a given source are inert, so the whole file can be pasted into any HTML source of the ecosystem.
+- **Behavior variables** read by JS with one precedence rule — **Custom CSS > URL params > factory**: `--bubo-controller` (`xbox`|`arcade`), `--bubo-color` (`xbox`|`playstation`), `--bubo-icons` (`xbox`|`playstation`|`nintendo`|`none`), `--bubo-deadzone` (0.02–0.20, replaces the `ANALOG_DEAD_ZONE` constant).
+- **2 Hz config poll** (`_pollConfig`, 500 ms): reads the live variables (deadzone, trail length/fade/blur/radius, hint delay, color/icons schemes) and applies them without reloading the source. A signature comparison short-circuits to zero DOM work when nothing changed. **Not input polling** — gamepad input stays 100% in the rAF loop (invariant #2 scope note added).
+- **Boot waits for `load` + 250 ms**: OBS injects the Custom CSS field as a `<style>` appended to `<head>` at OnLoadEnd — after the page's scripts run. The delay guarantees `--bubo-controller`/`--bubo-color`/`--bubo-icons` are already in the cascade when the layout decision is made. Without a panel pasted, boot is unchanged (just 250 ms after load).
+
+### Fixed — dead knobs now wired (defaults preserve the shipped look)
+
+- `--stick-trail-blur`: was documented as `12px` but never read (the draw hardcoded `3`). Now feeds `ctx.shadowBlur`; `:root` default corrected to `3px` — rendered output unchanged.
+- `--stick-trail-fade`: was read into a field but never used. Now shapes the trail's alpha curve as an exponent (`0.04` = factory = exponent 1 = the exact linear fade of previous versions; lower persists longer, higher fades faster).
+- `--color-ls` / `--color-rs` / `--color-stick`: were declared but referenced by no rule. Now wired into the knob rules with chained defaults (`var(--color-ls, var(--color-l3))`, etc.) — same colors by default, overridable via panel/Custom CSS.
+
+### Changed — anti-stutter render path (all change-gated; zero visual delta)
+
+The overlay used to do the same writes and repaints at 60 Hz whether or not anything changed. All of the following are now gated on value change:
+
+- `--trigger-pressure` custom-property writes (2×/frame → only when |Δp| ≥ 0.005), ending the perpetual retarget of the `width` transition on both trigger subtrees at 0% pressure.
+- Knob SVG `transform` attribute writes (rest state = no writes; the 50 ms transition no longer restarts while idle), including the arcade joy clone.
+- Trigger waveform canvases freeze when pressure is 0 (one settling frame after release, then no repaint — the wave used to be time-animated and never rested).
+- Arcade trail: points are only pushed when the stick moves > 0.5 px (idle frames push `null` fillers that keep the aging cadence, so the fading curve is pixel-identical); the canvas is cleared once and the draw is fully skipped when no live points remain. `--stick-trail-length: 0` disables the trail outright.
+- Trigger overlay elements, `?gamepad=` URL parsing (`URLSearchParams` was allocated every frame), the gamepad list re-scan, and the selected-pad log signature are all cached and only recomputed when the cached pad disappears from the snapshot.
+- `rgba()` strings in the trail draw are memoized per exact color tuple (same strings the template literals produced — no pixel change, less GC churn).
+
+### Docs
+
+- README: new "CSS panel (Custom CSS)" section (what's live vs. what needs a reload, precedence rule), trail defaults corrected, invariants #2 and #7 updated (poll scope + three-layer precedence), `painel.css` added to the docs table and project tree.
+
+---
+
 ## [v1.2611.006] — 2026-11-10
 
 Documentation sanitization + git history correction — docs only, zero runtime change.

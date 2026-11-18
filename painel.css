@@ -1,0 +1,167 @@
+/* ═══════════════════════════════════════════════════════════════════
+   PAINEL DE CONTROLE MURU · o CSS personalizado das fontes de navegador
+   ═══════════════════════════════════════════════════════════════════
+   Este arquivo vive IGUAL nas duas repos (mantenha os dois em sincronia):
+     · streaming → overlays/murutv-painel.css
+     · bubo      → painel.css
+
+   COMO USAR (OBS Studio 32.2.2):
+     1. Botão direito na fonte de navegador → Propriedades.
+     2. Apague TODO o texto do campo "CSS personalizado"
+        (o padrão dele não é necessário — os overlays já têm
+        fundo transparente e margem zero).
+     3. Cole este arquivo INTEIRO no campo. Pode colar em qualquer
+        fonte HTML do ecossistema: as seções que não são daquela
+        fonte simplesmente não têm efeito.
+     4. Para mudar um valor: tire o "/*" e o "*/" da LINHA DO VALOR
+        (deixe o comentário explicativo acima dela como está),
+        edite o número/texto e clique OK.
+
+   O QUE ENTRA AO VIVO × O QUE PRECISA RECARREGAR A FONTE:
+     · AO VIVO (≈1 s): volume da música (relógio); deadzone e
+       rastro do stick (BUBO).
+     · NO PRÓXIMO INÍCIO (ou recarregando a fonte: botão
+       "Atualizar navegador" nas propriedades): duração, créditos,
+       modo de partida, modelo do controle, cores, tamanhos.
+
+   PRECEDÊNCIA (uma regra para tudo):
+     CSS personalizado  >  parâmetros de URL  >  padrão de fábrica.
+     Se a URL da fonte ainda tiver ?vol= ou ?scale= etc., o painel
+     vence. Recomendação: deixe as URLs limpas — o painel é a sala
+     de controle agora.
+
+   Tudo que está comentado é o valor DE FÁBRICA — está aí só para
+   consulta. Não precisa descomentar nada para manter o padrão.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ────────────────────────────────────────────────────────────────────
+   SEÇÃO 1 · MURU-TV — RELÓGIO + MÚSICA (murutv-brb.html)
+   A fonte única referenciada nas 3 cenas: Home · BRB · Ending.
+   ──────────────────────────────────────────────────────────────────── */
+:root {
+
+  /* — COMPORTAMENTO (o JS do relógio lê estas 3) — */
+
+  /* Duração da contagem em segundos (1–599). Fábrica: 300 (5 min) */
+  /* --murutv-t: 300; */
+
+  /* live = espera você apertar "Iniciar Transmissão" para soltar
+     contagem E música (padrão — o que a Home precisa; BRB e Ending
+     só aparecem com a live já rolando, então o mesmo comportamento
+     serve para as 3 cenas sem configurar nada).
+     auto = começa a contar assim que a fonte carrega (para teste). */
+  /* --murutv-start: live; */
+
+  /* Volume da música — 0 a 1 (fração) ou 1 a 100 (porcentagem).
+     Fábrica: 20  (= 20%, o padrão do dono). Exemplo: 35 = 35%.
+     ENTRA AO VIVO. */
+  /* --murutv-vol: 20; */
+
+  /* — CRÉDITOS DA MÚSICA (mantenha as aspas!) —
+     trocou o MP3 por outro? troque aqui junto — */
+
+  /* --murutv-track:  "Cold Funk";        nome da faixa        */
+  /* --murutv-artist: "Kevin MacLeod";    artista              */
+  /* --murutv-site:   "incompetech.com";  site de origem       */
+  /* --murutv-lic:    "CC BY 4.0";        licença (o crédito em
+                                           tela é exigência da
+                                           licença)             */
+
+  /* — VISUAL DO RELÓGIO (CSS puro — mude e recarregue) — */
+
+  /* Lado do card do relógio em px (80–400). Fábrica: 180px */
+  /* --card: 180px; */
+
+  /* Vão relógio ↔ créditos. Fábrica: 64px */
+  /* --gap-clock-credits: 64px; */
+
+  /* Tipografia dos créditos. Fábrica: 44px / 32px */
+  /* --track-size: 44px; */
+  /* --site-size: 32px; */
+
+  /* Ritmo: virada do card / pulse dos 5s finais / pulse do zero */
+  /* --dur-flip: 300ms;  */
+  /* --dur-pulse: 500ms; */
+  /* --dur-zero: 1s;     */
+
+  /* — MARCA (mexa com cuidado: é a paleta do brand inteiro,
+     a mesma dos stingers e do BUBO) — */
+  /* --umbral: #0D0D0D; */
+  /* --nimbus: #F2F2F2; */
+  /* --nox:    #8865F1; */
+  /* --sol:    #F165A4; */
+}
+
+/* ────────────────────────────────────────────────────────────────────
+   SEÇÃO 2 · BUBO CONTROLLER (index.html)
+   O controle virtual que aparece na live.
+   ──────────────────────────────────────────────────────────────────── */
+:root {
+
+  /* — COMPORTAMENTO (o JS do BUBO lê) — */
+
+  /* Modelo do controle: xbox | arcade. Fábrica: xbox.
+     MUDOU AQUI? Recarregue a fonte para o novo modelo montar. */
+  /* --bubo-controller: xbox; */
+
+  /* Esquema de cor dos botões ABXY: xbox | playstation.
+     Fábrica: xbox. */
+  /* --bubo-color: xbox; */
+
+  /* Ícones dos botões: xbox | playstation | nintendo | none.
+     Fábrica: xbox */
+  /* --bubo-icons: xbox; */
+
+  /* Zona morta dos analógicos (0.02–0.20). Fábrica: 0.05.
+     Aumente se o stick "andar sozinho"; diminua se ficar cego
+     aos toques leves. ENTRA AO VIVO. */
+  /* --bubo-deadzone: 0.05; */
+
+  /* — RASTRO DO STICK (arcade) — ENTRAM AO VIVO — */
+
+  /* Comprimento em pontos (0–120). 0 = desliga o rastro
+     (e economiza render). Fábrica: 60 */
+  /* --stick-trail-length: 60; */
+
+  /* Desvanecimento do rastro (curva do alpha): 0.02 persiste
+     mais · 0.04 = fábrica (curva de sempre) · 0.08+ apaga
+     mais rápido. */
+  /* --stick-trail-fade: 0.04; */
+
+  /* Névoa (glow) do rastro em px (0–30). Fábrica: 3px
+     (o README antigo dizia 12px — a var nunca tinha funcionado;
+     agora funciona e o padrão segue o visual de sempre) */
+  /* --stick-trail-blur: 3px; */
+
+  /* Espessura do rastro em px. Fábrica: 8 */
+  /* --stick-trail-radius: 8; */
+
+  /* — VISUAL (CSS puro — mude e recarregue) — */
+
+  /* Tamanho da caixa do controle. Fábrica: 640×216 */
+  /* --overlay-width: 640px;  */
+  /* --overlay-height: 216px; */
+
+  /* Opacidade do fundo da caixa (0–1). Fábrica: 0.95 */
+  /* --bg-opacity: 0.95; */
+
+  /* Opacidade do preenchimento dos botões: em repouso / pressionado.
+     Fábrica: 0 / 1 (contorno em repouso, cheio ao apertar) */
+  /* --button-fill-opacity: 0;    */
+  /* --button-pressed-opacity: 1; */
+
+  /* Rótulos dos botões: fonte/tamanho/peso. Fábrica: 18px / 13px / 700 */
+  /* --label-size: 18px;       */
+  /* --label-size-small: 13px; */
+  /* --label-weight: 700;      */
+
+  /* Dica de conexão (aparece quando nenhum gamepad é visto):
+     atraso antes de aparecer. Fábrica: 5000 (5 s) */
+  /* --hint-delay-ms: 5000; */
+
+  /* Cores por botão (--color-a/b/x/y/lb/rb/lt/rt/ls/rs/stick/dpad/
+     view/menu), rótulos por botão (--label-a…--label-rt) e as 4 cores
+     do gradiente do rastro (--trail-color-1…4, Nox→Sol) estão na
+     tabela completa do README do BUBO — o painel cobre os ajustes do
+     dia a dia; para pintar botão por botão, veja lá. */
+}
