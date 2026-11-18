@@ -40,3 +40,14 @@ private/
 *.private.png
 premium/
 variants-premium/
+
+# ============================================================
+# Design source masters (Affinity) — maintainer-local, never commit
+# The repo is public: the .af master carries unreleased artboards.
+# SVG exports are the committable deliverables.
+# ============================================================
+*.af
+*.afdesign
+*.afphoto
+*.afpub
+*.afbackup
