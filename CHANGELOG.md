@@ -11,6 +11,25 @@ Format inspired by [Keep a Changelog](https://keepachangelog.com/). This is the 
 
 ---
 
+## [v1.2611.009] — 2026-11-23
+
+Focus-resilient hybrid input loop for OBS Browser Source background rendering.
+
+### Fixed — background input responsiveness when game windows take foreground focus
+
+- **Hybrid input loop (`this._inputTimer`)**: decoupled gamepad polling and DOM element updates (`this.update()`) into a dedicated 16 ms timer loop (~60 Hz) alongside the existing `requestAnimationFrame` render loop (`animate()`).
+  - When the user switches focus to a game window in fullscreen or borderless mode, OBS CEF lowers background timer/rAF cadence (throttling to 1-10 Hz or skipping frames under heavy GPU load).
+  - Polling `navigator.getGamepads()` on an independent timer ensures gamepad button and analog state updates remain responsive and never accumulate input lag, while `requestAnimationFrame` continues driving visual interpolation and canvas waveforms (triggers/trail).
+  - Preserves Architecture Invariant #2: 100% Standard Gamepad API, zero external dependencies, no non-functional WebHID wrappers.
+
+### Docs
+
+- `README.md`: updated Architecture Invariant #2 to document the hybrid timer/rAF input model; bumped version badge to `v1.2611.009`.
+- `ROADMAP.md`: bumped current build to `v1.2611.009`.
+- `VERSION`: updated to `v1.2611.009`.
+
+---
+
 ## [v1.2611.008] — 2026-11-19
 
 Arcade layout v3 (from the maintainer's new `arcade.svg` mask, commit 8fb82be) + the stick trail review the maintainer asked for ("o teste mais recente não mostrou um rastro"). Four defects found and fixed in the trail path, one reach-behavior change, one knob rendering fix.

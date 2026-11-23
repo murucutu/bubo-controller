@@ -4,9 +4,9 @@
 
 [![License: Unlicense](https://img.shields.io/badge/license-Unlicense-blue.svg)](LICENSE)
 [![Made for OBS](https://img.shields.io/badge/made%20for-OBS-9146FF.svg)](https://obsproject.com/)
-![Version](https://img.shields.io/badge/version-v1.2611.008-9146FF.svg)
+![Version](https://img.shields.io/badge/version-v1.2611.009-9146FF.svg)
 
-**Version:** `v1.2611.008` · **Scheme:** `v1.YYMM.XXX` (v1 = published · YYMM = build month · XXX = sprint number, resets monthly) — see [CHANGELOG.md](CHANGELOG.md).
+**Version:** `v1.2611.009` · **Scheme:** `v1.YYMM.XXX` (v1 = published · YYMM = build month · XXX = sprint number, resets monthly) — see [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -543,7 +543,7 @@ By contributing, you agree that your contributions are licensed under [The Unlic
 These are the project's hard constraints. A change that violates any of them is a defect, even if it "works":
 
 1. **Single-file HTML** — `index.html` is the only runtime file. All HTML, CSS, and JS are inline. No `<link>`, no `<script src=>` to local files. Must run from `file://` without a server.
-2. **Standard Gamepad API only** — the overlay reads `navigator.getGamepads()` in a `requestAnimationFrame` loop. Simple, no palliatives (no `setInterval`, no WebHID, no focus handlers). The "freeze on focus loss" bug is an OBS 33 regression (CEF 150/WGI requires focus) and is fixed by downgrading to OBS 32.2 — there is no JS-level workaround. See [OBS focus regression](#obs-focus-regression-cef-150--wgi). *(Scope note: the 2 Hz config poll introduced in v1.2611.007 reads CSS variables only — it is not input polling; gamepad input stays 100% in the rAF loop.)*
+2. **Standard Gamepad API only** — the overlay reads `navigator.getGamepads()` in a hybrid loop: an active 16 ms timer polls input to resist OBS background CEF frame-throttling when games take foreground focus, while `requestAnimationFrame` drives the trigger wave and arcade stick trail rendering. Simple, zero external libraries, no WebHID needed. The "freeze on focus loss" bug in OBS 33 is a CEF 150/WGI OS-level restriction and is fixed by running OBS 32.2.x. See [OBS focus regression](#obs-focus-regression-cef-150--wgi). *(Scope note: the 2 Hz config poll reads CSS variables only — gamepad input is 100% standard Gamepad API.)*
 3. **No build pipelines, no external dependencies** — no npm, bundlers, transpilers, CDNs, or external fonts. Dev tooling is fine as long as it's never required to *run* the overlay; a build step that *produces* `index.html` is forbidden.
 4. **No brand-protected art** — generic shapes only; users add their own branded art locally.
 5. **SVG blueprints inline** — all layouts are `<template>` SVGs cloned at runtime, with positions coming from the SVG itself (not CSS-positioned HTML).

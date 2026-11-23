@@ -2,7 +2,7 @@
 
 Public, high-level roadmap. There's no commitment to timelines — it's a statement of intent and a panel of opportunities for anyone who wants to pick them up.
 
-**Versioning:** `v1.YYMM.XXX` (see [CHANGELOG.md](CHANGELOG.md)). Current build: `v1.2611.008` (November 2026, Sprint 008).
+**Versioning:** `v1.YYMM.XXX` (see [CHANGELOG.md](CHANGELOG.md)). Current build: `v1.2611.009` (November 2026, Sprint 009).
 
 ---
 

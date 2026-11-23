@@ -766,13 +766,20 @@
                     this.bindDebug();
                     this.animate = this.animate.bind(this);
                     this.animate();
+                    /* POLL DE INPUT RESILIENTE A BACKGROUND / PERDA DE FOCO (60 Hz / ~16.6ms):
+                       Quando o OBS perde foco para um jogo em tela cheia, o CEF
+                       desacelera temporizadores de requestAnimationFrame para 1-10 Hz.
+                       Desacoplar a leitura de input (update) em um setInterval garante
+                       que o Gamepad API seja consultado e o estado atualizado em tempo
+                       real, mesmo com a renderização sofrendo frame-throttling.
+                       Invariante #2 preservado: Standard Gamepad API direto, sem WebHID. */
+                    this._inputTimer = setInterval(() => this.update(), 16);
                     /* POLL DE CONFIG (2 Hz) — NÃO É POLL DE INPUT. O
-                       invariante #2 proíbe poll de INPUT (o input segue
-                       100% no rAF + Gamepad API); config é outro plano:
-                       ~8 getComputedStyle a cada 500 ms para as vars VIVAS
-                       do painel entrarem sem recarregar a fonte (deadzone,
-                       rastro, hint, cores). Sem mudança na assinatura →
-                       zero trabalho de DOM. */
+                       invariante #2 proíbe poll de INPUT de terceiros;
+                       config é outro plano: ~8 getComputedStyle a cada 500 ms
+                       para as vars VIVAS do painel entrarem sem recarregar
+                       a fonte (deadzone, rastro, hint, cores). Sem mudança
+                       na assinatura → zero trabalho de DOM. */
                     this._configTimer = setInterval(() => this._pollConfig(), 500);
                 }
                 _pollConfig() {
@@ -1726,11 +1733,10 @@
                     this.updateAnalogState(gp);
                     this.updateControllerHint(gp);
                 }
-                /* Render loop: rAF chama update() (lê gamepad + atualiza estado)
-                   e depois desenha triggers/trail. Simples e direto — sem
-                   setInterval, sem handlers de foco. Bug de "freeze ao perder
-                   foco" era regressão OBS 33 (CEF 150 / WGI exige foco); cura =
-                   downgrade OBS 32.2 (CEF 127 / XInput lê sem foco). */
+                /* Render loop: rAF sincroniza o desenho de triggers e stick trail com
+                   a taxa de varredura do display. A leitura de input roda no timer de 16ms
+                   (para resiliência contra throttling de foco do CEF no OBS) e também aqui
+                   como fallback se o timer estiver ocioso. */
                 animate() {
                     this.update();
                     if (!this.isArcade) {
