@@ -589,3 +589,8 @@ The Xbox and Arcade layouts are the **open core** of the project. Variants under
 ## License
 
 **[The Unlicense](LICENSE)** — public domain dedication. You can use, copy, modify, publish, distribute, sublicense, and sell this software without any restriction. No attribution required.
+
+
+## Murucutu Design Code — referência compartilhada
+
+A norma geométrica e cromática universal está documentada em [MURUTV / DESIGN_CODE.md](https://github.com/murucutu/murutv/blob/785aaa5f5d550951497b5330e0ae044ad81a3ccf/DESIGN_CODE.md). A adoção neste projeto será validada conforme seu canvas e função; esta referência não altera assets ou comportamento em runtime.
