@@ -10,6 +10,10 @@
 
 ---
 
+## Navigation
+
+[Quick Start](#quick-start) · [URL Parameters](#url-parameters) · [Customization](#customization) · [Layout development](#adding-a-new-controller-layout) · [Build and validation](#build-and-validation) · [Documentation](#documentation)
+
 ## About
 
 Bubo Controller is a single-file HTML overlay that reads the browser's [Gamepad API](https://developer.mozilla.org/en-US/docs/Web/API/Gamepad_API) and draws a gamepad on your OBS scene in real time. It supports multiple controller layouts (Xbox, Arcade fightstick) via swappable SVG blueprints. Triggers are pressure-sensitive, analog sticks are calibrated, and every button color is individually customizable.
@@ -523,6 +527,28 @@ These are the project's hard constraints. A change that violates any of them is 
 8. **CEF 111+ compatibility** — verify any new CSS/JS feature against OBS's embedded Chromium before merging.
 
 ---
+
+## Build and validation
+
+Core is a maintenance candidate; the published overlay remains unchanged.
+
+```mermaid
+flowchart LR
+ A[SVG blueprints] --> B[Build check]
+ B --> C[index.html]
+ D[Gamepad API] --> C
+ C --> E[OBS Browser Source]
+```
+
+Development only (Python 3.11 and uv):
+
+```sh
+uv run scripts/build.py
+# After reviewing SVG changes:
+uv run scripts/build.py --write
+```
+
+The Xbox blueprint matches its embedded template after whitespace/comment normalization. Arcade currently differs; review both versions before writing. The runtime HTML is intentionally preserved until visual regression checks pass. No Python or uv is needed in OBS.
 
 ## Documentation
 
