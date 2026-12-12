@@ -74,8 +74,8 @@
             --label-l3: "L3"; --label-r3: "R3";
             --label-view: ""; --label-menu: "";
             --trigger-pressure: 0%;
-            /* Trail length = 60 (1 segundo a 60fps). */
-            --stick-trail-length: 60;
+            /* Trail length = 30 (0,5 segundo a 60fps). */
+            --stick-trail-length: 30;
             --stick-trail-fade: 0.04;
             --stick-trail-blur: 12px;
             /* Trail radius = 1/3 do joy radius (joy r=24, trail r=8). */
@@ -101,14 +101,15 @@
         }
         body {
             position: relative; display: flex;
-            align-items: center; justify-content: center;
+            align-items: flex-start; justify-content: flex-start;
         }
         .controller-overlay {
             position: relative;
             width: var(--overlay-width); height: var(--overlay-height);
+            flex: 0 0 auto; /* Preserve SVG coordinate space before viewport scaling. */
             overflow: hidden; opacity: 1;
             transform: scale(var(--scale));
-            transform-origin: center center;
+            transform-origin: top left;
         }
         .controller-svg {
             position: absolute; inset: 0;
