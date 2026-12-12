@@ -46,10 +46,11 @@ The project is dedicated to the **public domain** ([The Unlicense](LICENSE)) —
 3. Check **Local file** and select `index.html`.
 4. Set **Width** and **Height**. For full-bleed (no transparent padding), use any ~2.96:1 size (both layout canvases are 640×216):
    - `640 × 216` (base, scale 1×)
+   - `427 × 144` (QHD, 2/3 scale; top-left anchored, no OBS rescaling)
    - `1280 × 432` (2× — HD horizontal full-bleed)
    - `1920 × 648` (3× — Full HD horizontal full-bleed)
    - `3840 × 1296` (6× — 4K horizontal full-bleed)
-   - Or any 16:9 (`1920×1080`, `3840×2160`) — the overlay fills the width, with vertical padding.
+   - Or any 16:9 (`1920×1080`, `3840×2160`) — the overlay fits the width, with unused space below (top-left anchored).
 5. Plug in a gamepad. Press any button. The overlay reacts in real time.
 
 > Tip: enable **"Shutdown source when not visible"** to save resources when the scene is inactive.
@@ -239,7 +240,7 @@ The gradient does not follow `?color=` schemes. To use a custom gradient, set th
 
 ```css
 :root {
-    --stick-trail-length: 60;     /* number of trail frames (~1s at 60fps) */
+    --stick-trail-length: 30;     /* number of trail frames (~0.5s at 60fps) */
     --stick-trail-fade: 0.04;     /* fade rate per frame (lower = softer) */
     --stick-trail-radius: 8;      /* trail circle radius (1/3 of the 24-unit knob) */
     --stick-trail-blur: 12px;     /* ghost glow blur */
