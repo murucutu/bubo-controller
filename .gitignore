@@ -40,3 +40,18 @@ private/
 *.private.png
 premium/
 variants-premium/
+
+# CORE - local data and generated artifacts
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+.pytest_cache/
+.env
+.env.*
+!.env.example
+*.af
+*.afdesign
+*.afphoto
+*.afpub
+*.afbackup
