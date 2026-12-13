@@ -613,3 +613,8 @@ For custom branding, edit the existing `:root` declarations in `index.html` (use
 The four `--trail-color-*` variables independently customize the arcade trail. Idle stick fill remains 50%, pressed 100%; hints default to 100%. No build or external dependencies are required. In OBS, URL parameters require URL mode rather than the Local file checkbox; use a file URL with the desired query string. Reload the source after editing. Runtime QA: test both triggers independently at partial/full pressure, all three effects modes, custom colors and existing ABXY schemes.
 
 The pressure fill grows with trigger pressure in every effects mode. Its inner edge is transparent and its advancing edge reaches `--trigger-fill-opacity` (default 0.95). In brand mode the advancing color interpolates from Sol to Nox as pressure increases; mono and off use Nimbus. LT and RT mirror each other. The opacity gradient is a functional intensity indicator, not a background surface.
+
+
+### Effects validation (2026-12-12)
+
+Xbox Brand was validated in OBS at `cf26845`; Arcade Brand and both layouts in Mono and Off were tested in Edge. Arcade outline correction `15af7ed` passed 14 corrective/regression checks across all three modes. Custom CSS colors were validated in Edge on temporary copies based on `15af7ed`, for both layouts. Total: 76/76 user-approved checks. Arcade OBS/CEF validation remains outside this test scope. Arcade knob and reach outlines use Nimbus at full opacity; fills remain below effects and outlines, with the moving knob above the trail.
