@@ -83,6 +83,10 @@
             /* ═══ Controller hint (no gamepad connected) ═══ */
             --hint-color: var(--nimbus);
             --hint-opacity: 1;
+            --trigger-color-start: var(--sol);
+            --trigger-color-end: var(--nox);
+            --trigger-wave-color: var(--nimbus);
+            --trigger-fill-opacity: 0.95;
             --hint-font-weight: 900;
             --hint-size: 14px;
             --hint-delay-ms: 5000;
@@ -320,20 +324,20 @@
         }
         .trigger-fill {
             position: absolute; top: 0; bottom: 0;
-            width: var(--trigger-pressure); opacity: 0.95;
+            width: var(--trigger-pressure); opacity: var(--trigger-fill-opacity);
             transition: width 0.05s linear, opacity 0.05s linear;
         }
         .trigger-overlay.lt .trigger-fill {
             right: 0;
             background: linear-gradient(90deg,
-                var(--trigger-end, #F165A4), #F165A4);
+                var(--trigger-end, var(--trigger-color-start)), var(--trigger-color-start));
         }
         .trigger-overlay.rt .trigger-fill {
             left: 0;
             background: linear-gradient(90deg,
-                #F165A4, var(--trigger-end, #F165A4));
+                var(--trigger-color-start), var(--trigger-end, var(--trigger-color-start)));
         }
-        .trigger-overlay.pressed .trigger-fill { opacity: 0.95; }
+        .trigger-overlay.pressed .trigger-fill { opacity: var(--trigger-fill-opacity); }
         .trigger-graph {
             display: block; position: absolute; inset: 0;
             width: 100%; height: 100%; pointer-events: none;
@@ -593,6 +597,11 @@
                 for (const [k, v] of Object.entries(set)) root.style.setProperty(k, v);
             }
             applyColorScheme();
+            const effects = getParam('effects', 'brand');
+            if (effects === 'mono' || effects === 'off') {
+                const root = document.documentElement;
+                for (const key of ['--trigger-color-start','--trigger-color-end','--trigger-wave-color','--trail-color-1','--trail-color-2','--trail-color-3','--trail-color-4']) root.style.setProperty(key, 'var(--nimbus)');
+            }
 
             const ICON_SETS = Object.freeze({
                 xbox: { '--label-a':'"A"','--label-b':'"B"','--label-x':'"X"','--label-y':'"Y"','--label-lb':'"LB"','--label-rb':'"RB"','--label-lt':'"LT"','--label-rt':'"RT"' },
@@ -1156,7 +1165,7 @@
                     if (overlay) {
                         overlay.style.setProperty('--trigger-pressure', (p * 100) + '%');
                         const t = Math.max(0, Math.min(1, p));
-                        overlay.style.setProperty('--trigger-end', `rgb(${Math.round(241-105*t)},101,${Math.round(164+77*t)})`);
+                        overlay.style.setProperty('--trigger-end', `color-mix(in srgb, var(--trigger-color-start) ${(1-t)*100}%, var(--trigger-color-end))`);
                         overlay.classList.toggle('pressed', p > 0.05);
                     }
                     el.classList.toggle('pressed', p > 0.05);
@@ -1255,7 +1264,7 @@
                    Sem gaps: motion blur com lineWidth = radius * 2 cobre todos os
                    segmentos entre pontos consecutivos. */
                 drawStickTrail() {
-                    if (!this.stickCtx || this.stickTrail.length === 0) return;
+                    if (!this.stickCtx || this.stickTrail.length === 0 || effects === 'off') return;
                     const ctx = this.stickCtx;
                     const w = this.stickCanvas.width, h = this.stickCanvas.height;
                     ctx.clearRect(0, 0, w, h);
@@ -1339,6 +1348,7 @@
                     const pulse = 0.70 + pressure * 0.65;
                     const jitter = 0.18 + pressure * 0.82;
                     ctx.clearRect(0, 0, w, h);
+                    if (effects === 'off') return;
                     ctx.save(); ctx.beginPath();
                     for (let s = 0; s <= samples; s++) {
                         const p = s / samples;
@@ -1351,7 +1361,7 @@
                         const y = (h / 2) + ((baseAmp + prAmp) * wave * pulse);
                         if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
                     }
-                    ctx.strokeStyle = '#F2F2F2';
+                    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--trigger-wave-color').trim() || '#F2F2F2';
                     ctx.lineWidth = Math.max(1, h * (0.018 + pressure * 0.032));
                     ctx.stroke(); ctx.restore();
                 }
