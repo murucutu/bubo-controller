@@ -280,7 +280,7 @@ A subtle bilingual hint ("Connect a controller" / "Conecte um controle") shows a
 ```css
 :root {
     --hint-color: var(--nimbus);
-    --hint-opacity: 0.6;
+    --hint-opacity: 1;
     --hint-font-weight: 900;
     --hint-size: 14px;
     --hint-delay-ms: 5000;        /* delay before showing */
@@ -595,3 +595,19 @@ The Xbox and Arcade layouts are the **open core** of the project. Variants under
 ## Murucutu Design Code — referência compartilhada
 
 A norma geométrica e cromática universal está documentada em [MURUTV / DESIGN_CODE.md](https://github.com/murucutu/murutv/blob/785aaa5f5d550951497b5330e0ae044ad81a3ccf/DESIGN_CODE.md). A adoção neste projeto será validada conforme seu canvas e função; esta referência não altera assets ou comportamento em runtime.
+
+
+## Effects customization (DC-01)
+
+The default `?effects=brand` uses a Sol-to-Nox pressure gradient, 95% trigger fill and a solid Nimbus waveform. `?effects=mono` uses Nimbus for the trigger and arcade trail; `?effects=off` hides the animated waveform and arcade trail while retaining monochrome pressure fill and button states. Combine with `?color=xbox` or `?color=playstation`; these still control face buttons independently. Unknown effects values retain the default behavior.
+
+For custom branding, edit the existing `:root` declarations in `index.html` (use brand mode):
+
+```css
+--trigger-color-start: #00FF7F;
+--trigger-color-end: #0088FF;
+--trigger-wave-color: #FFFFFF;
+--trigger-fill-opacity: 0.95;
+```
+
+The four `--trail-color-*` variables independently customize the arcade trail. Idle stick fill remains 50%, pressed 100%; hints default to 100%. No build or external dependencies are required. In OBS, URL parameters require URL mode rather than the Local file checkbox; use a file URL with the desired query string. Reload the source after editing. Runtime QA: test both triggers independently at partial/full pressure, all three effects modes, custom colors and existing ABXY schemes.
