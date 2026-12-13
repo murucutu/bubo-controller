@@ -276,3 +276,5 @@ Documentation overhaul sprint — docs only, zero runtime change (`index.html` t
 - Pressure-dependent Sol-to-Nox trigger gradient, 95% fill, Nimbus waveform and opaque hints.
 - Custom trigger CSS tokens and independent brand/mono/off effects modes; preserve analog states and ABXY schemes.
 - Runtime validation pending.
+
+- Refine all trigger modes with a mirrored 0–95% opacity gradient, preserving pressure-dependent color and customizable maximum opacity.
