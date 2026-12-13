@@ -82,7 +82,7 @@
             --stick-trail-radius: 8;
             /* ═══ Controller hint (no gamepad connected) ═══ */
             --hint-color: var(--nimbus);
-            --hint-opacity: 0.6;
+            --hint-opacity: 1;
             --hint-font-weight: 900;
             --hint-size: 14px;
             --hint-delay-ms: 5000;
@@ -320,22 +320,20 @@
         }
         .trigger-fill {
             position: absolute; top: 0; bottom: 0;
-            width: var(--trigger-pressure); opacity: 0.72;
+            width: var(--trigger-pressure); opacity: 0.95;
             transition: width 0.05s linear, opacity 0.05s linear;
         }
         .trigger-overlay.lt .trigger-fill {
             right: 0;
             background: linear-gradient(90deg,
-                color-mix(in srgb, var(--color-lt) 88%, transparent),
-                color-mix(in srgb, var(--color-lt) 14%, transparent));
+                var(--trigger-end, #F165A4), #F165A4);
         }
         .trigger-overlay.rt .trigger-fill {
             left: 0;
             background: linear-gradient(90deg,
-                color-mix(in srgb, var(--color-rt) 14%, transparent),
-                color-mix(in srgb, var(--color-rt) 88%, transparent));
+                #F165A4, var(--trigger-end, #F165A4));
         }
-        .trigger-overlay.pressed .trigger-fill { opacity: 1; }
+        .trigger-overlay.pressed .trigger-fill { opacity: 0.95; }
         .trigger-graph {
             display: block; position: absolute; inset: 0;
             width: 100%; height: 100%; pointer-events: none;
@@ -1157,6 +1155,8 @@
                     const overlay = document.getElementById('trigger-' + id);
                     if (overlay) {
                         overlay.style.setProperty('--trigger-pressure', (p * 100) + '%');
+                        const t = Math.max(0, Math.min(1, p));
+                        overlay.style.setProperty('--trigger-end', `rgb(${Math.round(241-105*t)},101,${Math.round(164+77*t)})`);
                         overlay.classList.toggle('pressed', p > 0.05);
                     }
                     el.classList.toggle('pressed', p > 0.05);
@@ -1351,8 +1351,7 @@
                         const y = (h / 2) + ((baseAmp + prAmp) * wave * pulse);
                         if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
                     }
-                    const c = this.triggerColors[id] || { r:255, g:255, b:255 };
-                    ctx.strokeStyle = `rgba(${c.r},${c.g},${c.b},${0.22 + pressure * 0.68})`;
+                    ctx.strokeStyle = '#F2F2F2';
                     ctx.lineWidth = Math.max(1, h * (0.018 + pressure * 0.032));
                     ctx.stroke(); ctx.restore();
                 }
