@@ -330,12 +330,12 @@
         .trigger-overlay.lt .trigger-fill {
             right: 0;
             background: linear-gradient(90deg,
-                var(--trigger-end, var(--trigger-color-start)), var(--trigger-color-start));
+                var(--trigger-end, var(--trigger-color-start)), color-mix(in srgb, var(--trigger-color-start) 0%, transparent));
         }
         .trigger-overlay.rt .trigger-fill {
             left: 0;
             background: linear-gradient(90deg,
-                var(--trigger-color-start), var(--trigger-end, var(--trigger-color-start)));
+                color-mix(in srgb, var(--trigger-color-start) 0%, transparent), var(--trigger-end, var(--trigger-color-start)));
         }
         .trigger-overlay.pressed .trigger-fill { opacity: var(--trigger-fill-opacity); }
         .trigger-graph {
