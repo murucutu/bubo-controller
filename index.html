@@ -367,8 +367,13 @@
            a regra g#joy > :nth-child(1) e :nth-child(2) pra o clone. */
         .joy-knob-clone g[data-joy-clone] > :nth-child(1),
         .joy-knob-clone g[data-joy-clone] > :nth-child(2) {
-            fill: var(--accent) !important;
+            fill: var(--accent, #F2F2F2) !important;
             fill-opacity: 1;
+        }
+        .joy-knob-clone g[data-joy-clone] > path:last-child {
+            fill: var(--nimbus, #F2F2F2) !important;
+            fill-rule: evenodd !important;
+            fill-opacity: 1 !important;
         }
         /* Knob original do joy no SVG fica INVISÍVEL — só o clone aparece.
            O original continua sendo animado por updateKnob (pra manter a
@@ -934,7 +939,7 @@
                     const outline = ring.cloneNode(true);
                     outline.removeAttribute('id');
                     outline.setAttribute('transform', `matrix(${matrix.a} ${matrix.b} ${matrix.c} ${matrix.d} ${matrix.e} ${matrix.f})`);
-                    outline.style.fill = getComputedStyle(ring).fill;
+                    outline.style.fill = ring.parentElement.id.endsWith('_reach') ? 'var(--nimbus, #F2F2F2)' : getComputedStyle(ring).fill;
                     outline.style.fillRule = 'evenodd';
                     outline.style.fillOpacity = '1';
                     top.appendChild(outline);
