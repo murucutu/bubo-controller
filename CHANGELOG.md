@@ -278,3 +278,5 @@ Documentation overhaul sprint — docs only, zero runtime change (`index.html` t
 - Runtime validation pending.
 
 - Refine all trigger modes with a mirrored 0–95% opacity gradient, preserving pressure-dependent color and customizable maximum opacity.
+
+- Validated Xbox and Arcade Brand, Mono, Off and custom CSS effects (76/76 user-approved checks, including 14 corrective/regression checks). Xbox Brand tested in OBS; remaining cases in Edge. Fixed Arcade knob and reach outlines to full-opacity Nimbus (`15af7ed`); preserved effect layering.
