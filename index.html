@@ -273,7 +273,7 @@
         /* ═══ LABELS (nth-child(3)+) ═══ */
         .controller-svg g[id] text {
             fill: var(--accent);
-            fill-opacity: 0.9;
+            fill-opacity: 1;
             font-family: var(--label-font);
             font-weight: var(--label-weight);
             text-anchor: middle;
@@ -349,7 +349,7 @@
 
         /* ═══ STICK TRAIL (Arcade) ═══ */
         .stick-trail-canvas {
-            position: absolute; pointer-events: none;
+            position: absolute; pointer-events: none; z-index: 10;
             /* canvas na FRENTE do SVG (appendChild, não insertBefore).
                Antes era atrás do SVG, e o bg 95% opaco TAPAR o trail. Agora
                o canvas cobre o SVG mas como é transparente (só desenha o
@@ -359,7 +359,7 @@
            do canvas pra o knob não ser escondido pelo trail. Mini-SVG
            separado, posicionado absolutamente sobre a área do knob original. */
         .joy-knob-clone {
-            position: absolute; pointer-events: none;
+            position: absolute; pointer-events: none; z-index: 12;
         }
         /* o clone do knob precisa ter as MESMAS regras CSS do
            knob original (fill Nimbus 100%). Como o clone está fora do
@@ -924,6 +924,23 @@
                         this.hintElement.classList.add('visible');
                     }
                 }
+                raiseOutline(ring) {
+                    if (!ring || ring.localName !== 'path') return;
+                    const ns = 'http://www.w3.org/2000/svg';
+                    const matrix = this.svg.getCTM().inverse().multiply(ring.getCTM());
+                    const top = document.createElementNS(ns, 'svg');
+                    top.setAttribute('class', 'trigger-outline');
+                    top.setAttribute('viewBox', this.svg.getAttribute('viewBox'));
+                    const outline = ring.cloneNode(true);
+                    outline.removeAttribute('id');
+                    outline.setAttribute('transform', `matrix(${matrix.a} ${matrix.b} ${matrix.c} ${matrix.d} ${matrix.e} ${matrix.f})`);
+                    outline.style.fill = getComputedStyle(ring).fill;
+                    outline.style.fillRule = 'evenodd';
+                    outline.style.fillOpacity = '1';
+                    top.appendChild(outline);
+                    this.overlay.appendChild(top);
+                    ring.style.visibility = 'hidden';
+                }
                 setupTriggerOverlays() {
                     ['lt','rt'].forEach(id => {
                         const g = this.elements[id];
@@ -946,24 +963,7 @@
                         canvas.height = Math.round(bbox.height);
                         overlay.appendChild(canvas);
                         this.overlay.appendChild(overlay);
-                        // Preserve the original SVG ring above fill and waveform.
-                        const ring = g.children[1];
-                        if (ring && ring.localName === 'path') {
-                            const ns = 'http://www.w3.org/2000/svg';
-                            const top = document.createElementNS(ns, 'svg');
-                            top.setAttribute('class', 'trigger-outline');
-                            top.setAttribute('viewBox', this.svg.getAttribute('viewBox'));
-                            const outline = ring.cloneNode(true);
-                            outline.removeAttribute('id');
-                            const matrix = ring.getCTM();
-                            outline.setAttribute('transform', `matrix(${matrix.a} ${matrix.b} ${matrix.c} ${matrix.d} ${matrix.e} ${matrix.f})`);
-                            outline.style.fill = getComputedStyle(ring).fill;
-                            outline.style.fillRule = 'evenodd';
-                            outline.style.fillOpacity = '1';
-                            top.appendChild(outline);
-                            this.overlay.appendChild(top);
-                            ring.style.visibility = 'hidden';
-                        }
+                        this.raiseOutline(g.children[1]);
                         this.triggerCanvases[id] = canvas;
                         this.triggerContexts[id] = canvas.getContext('2d');
                         const rawColor = getComputedStyle(g).getPropertyValue('--button-color').trim();
@@ -1008,6 +1008,7 @@
                        - canvas (trail)
                        - clone#joy-clone (na frente de tudo, animado) */
                     this.overlay.appendChild(canvas);
+                    this.raiseOutline(reach.querySelector('path'));
                     this.stickCanvas = canvas;
                     this.stickCtx = canvas.getContext('2d');
                     /* Trail colors com fallback hardcoded (pra CEF do OBS
