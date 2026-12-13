@@ -599,7 +599,7 @@ A norma geométrica e cromática universal está documentada em [MURUTV / DESIGN
 
 ## Effects customization (DC-01)
 
-The default `?effects=brand` uses a Sol-to-Nox pressure gradient, 95% trigger fill and a solid Nimbus waveform. `?effects=mono` uses Nimbus for the trigger and arcade trail; `?effects=off` hides the animated waveform and arcade trail while retaining monochrome pressure fill and button states. Combine with `?color=xbox` or `?color=playstation`; these still control face buttons independently. Unknown effects values retain the default behavior.
+The default `?effects=brand` uses a Sol-to-Nox pressure gradient, a 0–95% opacity gradient across the pressure fill and a solid Nimbus waveform. `?effects=mono` uses Nimbus for the trigger and arcade trail; `?effects=off` hides the animated waveform and arcade trail while retaining monochrome pressure fill and button states. Combine with `?color=xbox` or `?color=playstation`; these still control face buttons independently. Unknown effects values retain the default behavior.
 
 For custom branding, edit the existing `:root` declarations in `index.html` (use brand mode):
 
@@ -611,3 +611,5 @@ For custom branding, edit the existing `:root` declarations in `index.html` (use
 ```
 
 The four `--trail-color-*` variables independently customize the arcade trail. Idle stick fill remains 50%, pressed 100%; hints default to 100%. No build or external dependencies are required. In OBS, URL parameters require URL mode rather than the Local file checkbox; use a file URL with the desired query string. Reload the source after editing. Runtime QA: test both triggers independently at partial/full pressure, all three effects modes, custom colors and existing ABXY schemes.
+
+The pressure fill grows with trigger pressure in every effects mode. Its inner edge is transparent and its advancing edge reaches `--trigger-fill-opacity` (default 0.95). In brand mode the advancing color interpolates from Sol to Nox as pressure increases; mono and off use Nimbus. LT and RT mirror each other. The opacity gradient is a functional intensity indicator, not a background surface.
