@@ -46,3 +46,8 @@ Want a specific variant now? Open an issue or a PR — the architecture (single-
 ## Contributing
 
 The project is **public domain** (see [LICENSE](LICENSE)). There's no formal contribution process — fork it, modify it, open a PR. Follow the [code conventions and OBS testing guide](README.md#contributing). The [architecture invariants](README.md#architecture-invariants) are hard constraints — a change that violates them is a defect, even if it works.
+
+
+## Continuity checkpoint — 2026-12-14
+
+Maintenance: QHD Xbox input verified; retain stable public baseline, future controller variants and regression tests. No release promotion.
