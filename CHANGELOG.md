@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — 2026-12-14
+
+- Documentation-only maintenance checkpoint; README and roadmap aligned with verified QHD input baseline. No runtime or release change.
+
 All notable changes to **Bubo Controller** are documented in this file.
 
 **Versioning scheme:** `v1.YYMM.XXX`
