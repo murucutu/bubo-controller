@@ -1,5 +1,10 @@
 # Bubo Controller
 
+## Maintenance status — 2026-12-14
+
+Maintenance checkpoint: Xbox overlay verified in OBS at 427×144 (QHD), with controller input. Public master remains stable; experimental variants are not released. Preserve single-file runtime, Gamepad API, no external requests, CSS customization and URL parameters. Future work: controller variants and visual regression testing. No runtime change or new release.
+
+
 **An owl-eyed gamepad overlay for OBS Browser Source.**
 
 [![License: Unlicense](https://img.shields.io/badge/license-Unlicense-blue.svg)](LICENSE)
