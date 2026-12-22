@@ -51,3 +51,7 @@ The project is **public domain** (see [LICENSE](LICENSE)). There's no formal con
 ## Continuity checkpoint — 2026-12-14
 
 Maintenance: QHD Xbox input verified; retain stable public baseline, future controller variants and regression tests. No release promotion.
+
+## Candidate verification
+
+- Streaming profile: validate both triggers at zero, partial and full pressure, outline stacking, digital buttons and arcade trail in OBS. Release promotion remains pending.
