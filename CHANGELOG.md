@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — 2026-12-22
+
+- Restore streaming-profile trigger pressure gradient (Sol to Nox), Nimbus waveform and foreground outline; digital fills follow their configured colors. Keep the existing arcade trail and raise its reach/knob outlines above the effect. OBS hardware validation pending; no release promotion.
+
 ## Unreleased — 2026-12-14
 
 - Documentation-only maintenance checkpoint; README and roadmap aligned with verified QHD input baseline. No runtime or release change.
