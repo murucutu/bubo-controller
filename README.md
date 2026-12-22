@@ -189,6 +189,8 @@ The overlay uses a layered opacity system with sensible defaults for OBS visibil
 
 LT and RT have a gradient fill that grows from inside-out based on pressure, plus a canvas waveform overlay that reacts in real time — **masked to the trigger contour** via `clip-path: inset(0 round var(--trigger-clip-radius))` (default `9px`), so the wave never leaks outside the trigger outline. The wave color follows `--color-lt` / `--color-rt`. This effect is not affected by the opacity system (it has its own alpha).
 
+With `?profile=streaming`, the mirrored pressure fill interpolates from Sol to Nox as pressure increases, with a transparent-to-95% fill and Nimbus waveform. The trigger ring is composited above both effects. Digital pressed fills follow their outline colors; stick-click fills follow the configured knob color. The arcade reach ring and moving knob are above the trail. The 500 ms trail and other profile settings are unchanged. Hardware/OBS verification of this candidate is pending.
+
 ### Button labels (`?icons=`)
 
 | URL | ABXY labels | Shoulder labels |
