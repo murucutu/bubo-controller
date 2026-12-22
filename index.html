@@ -416,9 +416,17 @@
 @font-face{font-family:SofiaAV10;src:url('fonts/sofia-sans.ttf') format('truetype');font-weight:100 900;font-display:block}
 html.av10{--label-font:SofiaAV10,sans-serif;--hint-opacity:.5;--hint-font-weight:500;--hint-transition-ms:166.667;--stick-trail-blur:0px;--trail-color-1:var(--nox);--trail-color-2:var(--nox);--trail-color-3:var(--nox);--trail-color-4:var(--nox)}
 html.av10 .controller-svg g[id]>*{transition:none!important}
-html.av10 .controller-svg g[id].pressed>:nth-child(1){fill:var(--nox)!important}
-html.av10 .controller-svg g#left_joy.pressed>:nth-child(1),html.av10 .controller-svg g#right_joy.pressed>:nth-child(1){fill:var(--nox)!important}
 html.av10 .controller-overlay.controller-xbox .controller-svg g#lt>:nth-child(1),html.av10 .controller-overlay.controller-xbox .controller-svg g#rt>:nth-child(1){fill:none!important}
+html.av10 { --trigger-color-start: var(--sol); --trigger-color-end: var(--nox); --trigger-wave-color: var(--nimbus); --trigger-fill-opacity: .95; }
+html.av10 .trigger-outline { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; z-index:11; }
+html.av10 .trigger-fill { z-index:0; opacity:var(--trigger-fill-opacity); }
+html.av10 .trigger-overlay.lt .trigger-fill { background:linear-gradient(90deg,var(--trigger-end,var(--trigger-color-start)),transparent); }
+html.av10 .trigger-overlay.rt .trigger-fill { background:linear-gradient(90deg,transparent,var(--trigger-end,var(--trigger-color-start))); }
+html.av10 .trigger-overlay.pressed .trigger-fill { opacity:var(--trigger-fill-opacity); }
+html.av10 .trigger-graph { z-index:1; }
+html.av10 .stick-trail-canvas { z-index:10; }
+html.av10 .joy-knob-clone { z-index:12; }
+html.av10 .joy-knob-clone g[data-joy-clone] > path:last-child { fill:var(--nimbus)!important; fill-rule:evenodd!important; fill-opacity:1!important; }
 </style>
 </head>
 <body>
@@ -924,6 +932,23 @@ html.av10 .controller-overlay.controller-xbox .controller-svg g#lt>:nth-child(1)
                         this.hintElement.classList.add('visible');
                     }
                 }
+                raiseOutline(ring) {
+                    if (!ring || ring.localName !== 'path') return;
+                    const ns = 'http://www.w3.org/2000/svg';
+                    const matrix = this.svg.getCTM().inverse().multiply(ring.getCTM());
+                    const top = document.createElementNS(ns, 'svg');
+                    top.setAttribute('class', 'trigger-outline');
+                    top.setAttribute('viewBox', this.svg.getAttribute('viewBox'));
+                    const outline = ring.cloneNode(true);
+                    outline.removeAttribute('id');
+                    outline.setAttribute('transform', `matrix(${matrix.a} ${matrix.b} ${matrix.c} ${matrix.d} ${matrix.e} ${matrix.f})`);
+                    outline.style.fill = ring.parentElement.id.endsWith('_reach') ? 'var(--nimbus, #F2F2F2)' : getComputedStyle(ring).fill;
+                    outline.style.fillRule = 'evenodd';
+                    outline.style.fillOpacity = '1';
+                    top.appendChild(outline);
+                    this.overlay.appendChild(top);
+                    ring.style.visibility = 'hidden';
+                }
                 setupTriggerOverlays() {
                     ['lt','rt'].forEach(id => {
                         const g = this.elements[id];
@@ -946,6 +971,7 @@ html.av10 .controller-overlay.controller-xbox .controller-svg g#lt>:nth-child(1)
                         canvas.height = Math.round(bbox.height);
                         overlay.appendChild(canvas);
                         this.overlay.appendChild(overlay);
+                        if (av10) this.raiseOutline(g.children[1]);
                         this.triggerCanvases[id] = canvas;
                         this.triggerContexts[id] = canvas.getContext('2d');
                         const rawColor = getComputedStyle(g).getPropertyValue('--button-color').trim();
@@ -990,6 +1016,7 @@ html.av10 .controller-overlay.controller-xbox .controller-svg g#lt>:nth-child(1)
                        - canvas (trail)
                        - clone#joy-clone (na frente de tudo, animado) */
                     this.overlay.appendChild(canvas);
+                    if (av10) this.raiseOutline(reach.querySelector('path'));
                     this.stickCanvas = canvas;
                     this.stickCtx = canvas.getContext('2d');
                     /* Trail colors com fallback hardcoded (pra CEF do OBS
@@ -1168,6 +1195,7 @@ html.av10 .controller-overlay.controller-xbox .controller-svg g#lt>:nth-child(1)
                     const overlay = document.getElementById('trigger-' + id);
                     if (overlay) {
                         overlay.style.setProperty('--trigger-pressure', (p * 100) + '%');
+                        if (av10) overlay.style.setProperty('--trigger-end', `color-mix(in srgb, var(--trigger-color-start) ${(1-p)*100}%, var(--trigger-color-end))`);
                         overlay.classList.toggle('pressed', p > 0.05);
                     }
                     el.classList.toggle('pressed', p > 0.05);
@@ -1393,8 +1421,10 @@ html.av10 .controller-overlay.controller-xbox .controller-svg g#lt>:nth-child(1)
                         const y = (h / 2) + ((baseAmp + prAmp) * wave * pulse);
                         if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
                     }
-                    const c = av10 ? {r:136,g:101,b:241} : (this.triggerColors[id] || { r:255, g:255, b:255 });
-                    ctx.strokeStyle = `rgba(${c.r},${c.g},${c.b},${0.22 + pressure * 0.68})`;
+                    const c = this.triggerColors[id] || { r:255, g:255, b:255 };
+                    ctx.strokeStyle = av10
+                        ? (getComputedStyle(document.documentElement).getPropertyValue('--trigger-wave-color').trim() || '#F2F2F2')
+                        : `rgba(${c.r},${c.g},${c.b},${0.22 + pressure * 0.68})`;
                     ctx.lineWidth = Math.max(1, h * (0.018 + pressure * 0.032));
                     ctx.stroke(); ctx.restore();
                 }
