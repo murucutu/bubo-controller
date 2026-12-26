@@ -22,7 +22,16 @@ file:///C:/Bubo/index.html?controller=arcade&gamepad=hori
 
 The default layout remains available without a query string. The streaming profile uses pressure-sensitive trigger fills, a Nimbus wave and outlines above the effects. The arcade trail lasts 500 ms.
 
-
+| Parameter | Values | Effect |
+|---|---|---|
+| `profile` | `streaming` | Enables the streaming appearance. |
+| `controller` | `xbox`, `arcade` | Selects a layout. Xbox is the default. |
+| `color` | `xbox`, `playstation` | Colors the face buttons. Omit for neutral white. |
+| `icons` | `xbox`, `playstation`, `nintendo`, `none` | Chooses button labels. |
+| `viewmenu` | `1` | Shows View and Menu icons. |
+| `fit` | `contain`, `cover` | Fits the source or fills it with possible cropping. |
+| `scale` | Positive number | Overrides automatic scaling. |
+| `gamepad` | Device name fragment, zero-based index or `list` | Selects a device or logs available IDs to the browser console. |
 
 ## Diagnose input
 
