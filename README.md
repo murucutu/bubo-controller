@@ -1,6 +1,6 @@
 # Bubo Controller
 
-**v1.2612.001** · `master` · [Histórico](CHANGELOG.md) · [Roadmap](ROADMAP.md)
+**v1.2612.002** · `master` · [Histórico](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
 A local gamepad overlay for OBS Studio. Bubo reads the browser Gamepad API and draws Xbox or arcade controls in a single HTML file. No build step or hosted service is required.
 
@@ -38,6 +38,17 @@ The default layout remains available without a query string. The streaming profi
 - If the wrong device responds, use `?gamepad=list` and select a distinctive part of its identifier. USB indices can change after a reboot.
 - If input freezes when focus moves to a game, compare the same file in a browser and OBS. Record the OBS version and controller identifier before changing the scene. See [OBS issue 14139](https://github.com/obsproject/obs-studio/issues/14139).
 - If a control is cut off, restore `fit=contain`, remove manual scaling and check the source crop.
+
+## Repository layout
+
+- `index.html`: only runtime entry point; embeds both controller SVG templates and all input/render logic.
+- `fonts/`: offline Sofia Sans and required OFL notice.
+- `masks/controllers/`: editable original controller geometries, design sources only; no runtime fetch.
+- The unused label sprite example is recoverable in the [previous tree](https://github.com/murucutu/bubo-controller/tree/cb22412f91eed008dc5c21064452624e96419fac). No change to existing OBS file URLs, embedded SVGs, JS, CSS or font.
+
+## Local QA (pending)
+
+Verify Xbox/arcade, neutral/partial/full trigger pressure, Nimbus outlines above effects, controller reconnection, simultaneous inputs, focus in a game, source dimensions and the streaming/default profile. Keep AV10-QA unchanged; use the lab collection for verification. Do not remove any installed copy referenced by OBS.
 
 ## Customization and licensing
 

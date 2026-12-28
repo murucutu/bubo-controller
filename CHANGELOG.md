@@ -1,5 +1,9 @@
 # Bubo Controller · Histórico
 
+## [v1.2612.002] — 2026-12-28
+
+- Structural consolidation only: unused label sprite example removed; embedded runtime, editable controller sources, font and licenses preserved. Physical QA pending. No controller-rendering or input changes.
+
 ## [v1.2612.001] — 2026-12-26
 
 - Promoted the opt-in streaming profile from `3f2312e` to master. Existing URLs without a profile retain the default layout.

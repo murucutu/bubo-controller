@@ -2,6 +2,12 @@
 
 [Manual](README.md) · [Histórico](CHANGELOG.md)
 
+## Structural consolidation (2026-12-28)
+
+- [x] Single offline runtime preserved byte-for-byte, original controller SVG design assets and license notices retained.
+- [x] Unused label sprite example removed from current tree; recoverable via previous commit.
+- [ ] Physical QA on the operator's PC (no remote QA); no further functional change before acceptance.
+
 ## Next · Input and rendering regression coverage
 
 - [ ] Compare neutral, partial and full trigger pressure in both profiles. Keep outlines visible at every step.
