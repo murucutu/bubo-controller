@@ -1,5 +1,9 @@
 # Bubo Controller · Histórico
 
+## v1.2612.003 — 2026-12-29
+
+- DCU 3.2 candidate: update Sol only; local QA pending.
+
 ## [v1.2612.002] — 2026-12-28
 
 - Structural consolidation only: unused label sprite example removed; embedded runtime, editable controller sources, font and licenses preserved. Physical QA pending. No controller-rendering or input changes.

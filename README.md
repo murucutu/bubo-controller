@@ -1,6 +1,6 @@
 # Bubo Controller
 
-**v1.2612.002** · `master` · [Histórico](CHANGELOG.md) · [Roadmap](ROADMAP.md)
+**v1.2612.003** · `dcu32` (DCU 3.2 candidate) · [Histórico](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
 A local gamepad overlay for OBS Studio. Bubo reads the browser Gamepad API and draws Xbox or arcade controls in a single HTML file. No build step or hosted service is required.
 
@@ -55,3 +55,5 @@ Verify Xbox/arcade, neutral/partial/full trigger pressure, Nimbus outlines above
 Keep layout changes in a separate copy. Verify the neutral, pressed and released states before replacing an active source. The default overlay must remain usable offline.
 
 The project is distributed under [The Unlicense](LICENSE). The streaming profile uses Sofia Sans from Google Fonts under the SIL Open Font License. Retain applicable font notices when redistributing assets.
+
+DCU 3.2 candidate: Sol `#F16588`; no geometry or behavior changes. Local hardware QA pending.

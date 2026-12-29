@@ -17,3 +17,7 @@
 ## Exploring additional layouts
 
 Evaluate DualSense and Nintendo Pro layouts independently. A new layout must preserve existing URL parameters and remain usable without network requests.
+
+## DCU 3.2
+
+- [ ] Physical QA of new Sol color; preserve existing controller behavior.
