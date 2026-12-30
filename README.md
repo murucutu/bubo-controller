@@ -1,59 +1,12 @@
-# Bubo Controller
+# Bubo Controller — Historical archive
 
-**v1.2612.003** · `dcu32` (DCU 3.2 candidate) · [Histórico](CHANGELOG.md) · [Roadmap](ROADMAP.md)
+The official branch is master. This branch holds historical assets absent from the current runtime, not a deployable overlay.
 
-A local gamepad overlay for OBS Studio. Bubo reads the browser Gamepad API and draws Xbox or arcade controls in a single HTML file. No build step or hosted service is required.
+| Origin | Recoverable revision | Historical value |
+| --- | --- | --- |
+| core | [b85995a](https://github.com/murucutu/bubo-controller/tree/b85995a022479b7a837e81b48696fa0d9748f8f5) | Embedded SVG drift checker (20 exclusive commits); [build.py](core/build.py) is a historical development utility. |
+| dev | [d87ceb2](https://github.com/murucutu/bubo-controller/tree/d87ceb21aeaba096ce3173258eef711048410953) | Alternative prototype layouts and CSS (6 exclusive commits); [DualSense editable SVG](dev/dualsense.svg) is retained for future design studies, not an approved runtime layout. |
+| experimental/silksong-qa | [9b2dc4d](https://github.com/murucutu/bubo-controller/tree/9b2dc4dd39d29d46e4f4ab6f8758e0f19106d58b) | Synthetic Xbox/arcade browser test (8 exclusive commits); [browser.cjs](experimental-silksong-qa/browser.cjs) retained as a test reference, requires historical checkout and Playwright. |
+| experimental/av10 | [3f2312e](https://github.com/murucutu/bubo-controller/tree/3f2312e81ca433d93995fb0c7c76baa83d584525) | Streaming profile promoted to master; historical AV10 documentation recoverable at source SHA. |
 
-## Add the overlay to OBS
-
-1. Download the repository and keep [index.html](index.html) with its assets.
-2. Add a **Browser** source, enable **Local file** and select `index.html`.
-3. Start at **640 × 216**. For a compact overlay on a 2560 × 1440 canvas, use **427 × 144** with the top-left anchor.
-4. Connect the controller and press a button. Check both triggers through their full travel and verify that the outlines remain visible.
-
-## Choose a profile
-
-To pass parameters, switch the Browser source to URL mode and use a local file URL. Replace the example path with your own.
-
-```text
-file:///C:/Bubo/index.html?profile=streaming&controller=xbox
-file:///C:/Bubo/index.html?controller=arcade&gamepad=hori
-```
-
-The default layout remains available without a query string. The streaming profile uses pressure-sensitive trigger fills, a Nimbus wave and outlines above the effects. The arcade trail lasts 500 ms.
-
-| Parameter | Values | Effect |
-|---|---|---|
-| `profile` | `streaming` | Enables the streaming appearance. |
-| `controller` | `xbox`, `arcade` | Selects a layout. Xbox is the default. |
-| `color` | `xbox`, `playstation` | Colors the face buttons. Omit for neutral white. |
-| `icons` | `xbox`, `playstation`, `nintendo`, `none` | Chooses button labels. |
-| `viewmenu` | `1` | Shows View and Menu icons. |
-| `fit` | `contain`, `cover` | Fits the source or fills it with possible cropping. |
-| `scale` | Positive number | Overrides automatic scaling. |
-| `gamepad` | Device name fragment, zero-based index or `list` | Selects a device or logs available IDs to the browser console. |
-
-## Diagnose input
-
-- If the wrong device responds, use `?gamepad=list` and select a distinctive part of its identifier. USB indices can change after a reboot.
-- If input freezes when focus moves to a game, compare the same file in a browser and OBS. Record the OBS version and controller identifier before changing the scene. See [OBS issue 14139](https://github.com/obsproject/obs-studio/issues/14139).
-- If a control is cut off, restore `fit=contain`, remove manual scaling and check the source crop.
-
-## Repository layout
-
-- `index.html`: only runtime entry point; embeds both controller SVG templates and all input/render logic.
-- `fonts/`: offline Sofia Sans and required OFL notice.
-- `masks/controllers/`: editable original controller geometries, design sources only; no runtime fetch.
-- The unused label sprite example is recoverable in the [previous tree](https://github.com/murucutu/bubo-controller/tree/cb22412f91eed008dc5c21064452624e96419fac). No change to existing OBS file URLs, embedded SVGs, JS, CSS or font.
-
-## Local QA (pending)
-
-Verify Xbox/arcade, neutral/partial/full trigger pressure, Nimbus outlines above effects, controller reconnection, simultaneous inputs, focus in a game, source dimensions and the streaming/default profile. Keep AV10-QA unchanged; use the lab collection for verification. Do not remove any installed copy referenced by OBS.
-
-## Customization and licensing
-
-Keep layout changes in a separate copy. Verify the neutral, pressed and released states before replacing an active source. The default overlay must remain usable offline.
-
-The project is distributed under [The Unlicense](LICENSE). The streaming profile uses Sofia Sans from Google Fonts under the SIL Open Font License. Retain applicable font notices when redistributing assets.
-
-DCU 3.2 candidate: Sol `#F16588`; no geometry or behavior changes. Local hardware QA pending.
+No duplicated runtime, obsolete sprite sample, superseded documentation, generated QA images or workflows. Historical tools are not configured or validated for current master; recover complete original revisions via the linked commits. DCU 3.2 stage reference dcu32 is retained independently, even when identical to the official revision. No OBS or VisX file path changes.
