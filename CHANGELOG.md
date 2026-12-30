@@ -1,5 +1,9 @@
 # Bubo Controller · Histórico
 
+## [v1.2612.004] — 2026-12-30
+
+- Historical archive consolidated; master branch identification corrected. Historical DualSense SVG and two development/QA utilities retained in archive. Runtime and the 11-file operational tree preserved. No CI or hardware QA.
+
 ## v1.2612.003 — 2026-12-29
 
 - DCU 3.2 candidate: update Sol only; local QA pending.

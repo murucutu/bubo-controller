@@ -1,6 +1,6 @@
 # Bubo Controller
 
-**v1.2612.003** · `dcu32` (DCU 3.2 candidate) · [Histórico](CHANGELOG.md) · [Roadmap](ROADMAP.md)
+**v1.2612.004** · `master` (DCU 3.2 source promoted) · [Histórico](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
 A local gamepad overlay for OBS Studio. Bubo reads the browser Gamepad API and draws Xbox or arcade controls in a single HTML file. No build step or hosted service is required.
 
@@ -44,7 +44,7 @@ The default layout remains available without a query string. The streaming profi
 - `index.html`: only runtime entry point; embeds both controller SVG templates and all input/render logic.
 - `fonts/`: offline Sofia Sans and required OFL notice.
 - `masks/controllers/`: editable original controller geometries, design sources only; no runtime fetch.
-- The unused label sprite example is recoverable in the [previous tree](https://github.com/murucutu/bubo-controller/tree/cb22412f91eed008dc5c21064452624e96419fac). No change to existing OBS file URLs, embedded SVGs, JS, CSS or font.
+- `archive` is the only historical branch: [historical records](https://github.com/murucutu/bubo-controller/tree/archive). The unused label sprite is accessible via the previous Git revision; no duplicate assets in master. Existing OBS file URLs, embedded SVGs, JS, CSS and font remain unchanged.
 
 ## Local QA (pending)
 
@@ -56,4 +56,4 @@ Keep layout changes in a separate copy. Verify the neutral, pressed and released
 
 The project is distributed under [The Unlicense](LICENSE). The streaming profile uses Sofia Sans from Google Fonts under the SIL Open Font License. Retain applicable font notices when redistributing assets.
 
-DCU 3.2 candidate: Sol `#F16588`; no geometry or behavior changes. Local hardware QA pending.
+DCU 3.2 source promoted in master: Sol `#F16588`; the dcu32 branch remains a frozen stage reference. No geometry or behavior changes. Local hardware QA pending.
