@@ -10,3 +10,5 @@ The official branch is master. This branch holds historical assets absent from t
 | experimental/av10 | [3f2312e](https://github.com/murucutu/bubo-controller/tree/3f2312e81ca433d93995fb0c7c76baa83d584525) | Streaming profile promoted to master; historical AV10 documentation recoverable at source SHA. |
 
 No duplicated runtime, obsolete sprite sample, superseded documentation, generated QA images or workflows. Historical tools are not configured or validated for current master; recover complete original revisions via the linked commits. DCU 3.2 stage reference dcu32 is retained independently, even when identical to the official revision. No OBS or VisX file path changes.
+
+Local reconciliation, 2026-12-31: `backup` and `local/master-20261226-171956-135` had the same tip [a2a27f7](https://github.com/murucutu/bubo-controller/tree/a2a27f78cc19ef970ae27023e04cf06dbd100fa6). Its already-published Git object is now retained by archive ancestry; no duplicate files or changes to the approved master runtime.
